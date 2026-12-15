@@ -158,6 +158,14 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
 /* ============================== core helpers (same conventions as RecvDash / PricingWatch) ============================== */
 const $=s=>document.querySelector(s);
 const fmt=(x,dp=0)=>(x==null||!isFinite(x))?'–':Number(x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+/* compact label for chart bars: 16,691,211 -> 17M, 9,870,000 -> 9.9M, 12,500 -> 12.5K (>=10M shows whole millions) */
+const fmtShort=x=>{if(x==null||!isFinite(x))return '–';const a=Math.abs(x),sg=x<0?'−':'';
+  const t=(v,u,dp)=>sg+String(+v.toFixed(dp))+u;
+  if(a>=1e9)return t(a/1e9,'B',1);
+  if(a>=1e7)return t(a/1e6,'M',0);
+  if(a>=1e6)return t(a/1e6,'M',1);
+  if(a>=1e3)return t(a/1e3,'K',a>=1e4?0:1);
+  return sg+String(Math.round(a))};
 const pc=(x,dp=1)=>(x==null||!isFinite(x))?'–':fmt(x,dp)+'%';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -423,11 +431,12 @@ function bindTips(host){host.querySelectorAll('[data-t]').forEach(e=>{e.onmousem
 function svgVBars(host,items,color,opt){
   opt=opt||{};
   if(!items.length){host.innerHTML='<div class="empty">No data for the current filters.</div>';return}
-  const W=Math.max(520,host.clientWidth||520),H=240,m={l:60,r:20,t:16,b:70},w=W-m.l-m.r,h=H-m.t-m.b,n=items.length,bw=w/n,mx=Math.max(...items.map(i=>i.v))||1;
+  const W=Math.max(520,host.clientWidth||520),H=250,m={l:60,r:20,t:26,b:70},w=W-m.l-m.r,h=H-m.t-m.b,n=items.length,bw=w/n,mx=Math.max(...items.map(i=>i.v))||1;
   let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
   for(let i=0;i<=4;i++){const y=m.t+h-h*i/4;s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+css('--line')+'"/><text x="'+(m.l-6)+'" y="'+(y+4)+'" font-size="10.5" text-anchor="end" fill="'+css('--ink-mute')+'">'+fmt(mx*i/4)+'</text>'}
   items.forEach((it,i)=>{const bh=it.v/mx*h,x=m.l+i*bw,inSel=!opt.sel||(i>=opt.sel[0]&&i<=opt.sel[1]);
     s+='<rect x="'+(x+bw*.15)+'" y="'+(m.t+h-bh)+'" width="'+bw*.7+'" height="'+bh+'" rx="3" fill="'+(it.color||color)+'" opacity="'+(inSel?1:.3)+'" data-t="'+esc(it.k)+': '+fmt(it.v)+(inSel?'':' (outside selected range)')+'"/>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(m.t+h-bh-6)+'" text-anchor="middle" font-size="'+(n>8?10:11.5)+'" font-weight="700" fill="'+css('--ink')+'" opacity="'+(inSel?1:.45)+'">'+fmtShort(it.v)+'</text>';
     s+='<text transform="translate('+(x+bw/2)+','+(m.t+h+10)+') rotate('+(n>8?55:0)+')" text-anchor="'+(n>8?'start':'middle')+'" font-size="10.5" fill="'+(inSel?css('--ink-soft'):css('--ink-mute'))+'">'+esc(it.k.slice(0,16))+'</text>';
   });
   host.innerHTML=s+'</svg>';bindTips(host);
