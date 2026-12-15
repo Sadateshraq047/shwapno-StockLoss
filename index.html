@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Loss Profiling &middot; Shwapno</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAATp0lEQVR42uVbeZBU1bn/nXv7TjOLMz0LDDNKRsUZBh4aEEJMKMOilmARMlJBEkoRMUpF5AmCJlUUAm6Pcl8qhvIFibHKkGCQlFjy1AhBkYQUgqAUzNI9e0/P0sNsPdPd957v/XHO3Xp6Znp0TFKVU9XV27nnnO/3Td+P+N4e8VmHMZgYWMeEc9c47FsnmJkoCBQ4Pb3kVVZDd1cXmxoaOF9fz7a2Nq6rq+PGxkbe0NCQ/N/eZY4tU6f/rgpmNNBcH+Dc1K/9D1cvk4+Dz0IAAAAASUVORK5CYII=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#eef2fc; --surface:#ffffff; --surface-2:#e4eafc; --ink:#131c3a; --ink-soft:#44527f; --ink-mute:#6c7aa5; --line:#ccd7f3;
+  --brand:#1548e0; --brand-deep:#0b2f9c; --navy:#0e2a7a;
+  --over:#e21436; --over-ink:#a3081f; --over-soft:#ffe1e6;
+  --under:#1548e0; --under-ink:#0b2f9c; --under-soft:#e2eaff;
+  --bar:#0d6dff; --good:#1e8449; --warn:#f5b800; --red:#e21436;
+  --shadow:0 1px 2px rgba(10,20,50,.06),0 14px 30px -14px rgba(21,72,224,.4); --r:14px;
+  --font:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --head:"Barlow Condensed","Arial Narrow",system-ui,sans-serif; --mono:ui-monospace,Consolas,monospace;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;--bg:#070e24;--surface:#0f1a3a;--surface-2:#162350;--ink:#eef2ff;--ink-soft:#b7c3ea;--ink-mute:#8b9bcc;--line:#233569;
+  --brand:#4d7bff;--brand-deep:#2e5aec;--navy:#15234f;--over:#ff4d63;--over-ink:#ffb3bd;--over-soft:#401019;--under:#4d7bff;--under-ink:#aec4ff;--under-soft:#101d40;--bar:#4d9bff;--shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1600px;margin:0 auto;padding:0 18px}
+header{position:relative;background:linear-gradient(115deg,#050f38 0%,#0d2ea0 42%,#1e5bf5 68%,#8a0f27 112%);color:#fff;overflow:hidden;box-shadow:0 2px 0 var(--over),0 18px 40px -20px rgba(9,25,90,.6)}
+header::after{content:'';position:absolute;inset:0;background:radial-gradient(420px 220px at 88% -20%,rgba(226,20,54,.55),transparent 70%),radial-gradient(360px 200px at 8% 120%,rgba(13,109,255,.35),transparent 70%);pointer-events:none}
+:root[data-theme=dark] header{background:linear-gradient(115deg,#04081c 0%,#0a1f6e 42%,#1b49c9 68%,#5a0d1d 112%)}
+.hrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 22px 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{height:52px;width:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.28),0 0 0 6px rgba(226,20,54,.35),0 8px 20px -6px rgba(0,0,0,.55);font-family:var(--head);font-weight:700;color:var(--brand-deep);font-size:15px}
+h1{margin:0;font-family:var(--head);font-size:32px;font-weight:700;letter-spacing:.01em;line-height:1.05;color:#fff}
+h1,h2,h3{font-family:var(--head)}
+.brand p{margin:3px 0 0;color:rgba(255,255,255,.8);max-width:78ch;font-size:13px}
+.status{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:rgba(255,255,255,.8)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-weight:500}
+.ibtn{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;font-size:12px}
+.intro{margin:12px 0 12px;color:var(--ink-soft);max-width:140ch}
+.meta{font-size:12px}
+.filters{background:#f3f7fe;border-bottom:1px solid var(--line);box-shadow:var(--shadow);position:sticky;top:0;z-index:60}
+.fgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 10px;padding:10px 0}
+@media(max-width:1100px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.f.full{grid-column:1/-1}
+.fActive{display:none;align-items:center;flex-wrap:wrap;gap:6px;padding:0 0 9px;margin-top:-2px}
+.fActive.show{display:flex}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{background:var(--surface);border:1px solid var(--brand);border-radius:999px;padding:4px 11px;font-size:11.5px;color:var(--ink);white-space:nowrap}
+.fchip b{color:var(--brand-deep)}
+#fActiveClear{margin-left:auto}
+.f label{display:block;font-size:11px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.f input,.f select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.ms{position:relative}.msb{width:100%;text-align:left;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp{position:absolute;z-index:30;display:none;max-height:280px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:100%;width:max-content;max-width:340px;box-shadow:0 8px 24px rgba(20,38,74,.18);padding:4px}
+.ms.open .mp{display:block}.f .mi,.mi{display:flex;gap:6px;align-items:center;padding:3px 6px;border-radius:4px;cursor:pointer;margin:0;text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;color:var(--ink)!important}.mi:hover{background:var(--surface-2)}.mi input{width:auto}
+main{padding:14px 0 40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px 10px 17px;box-shadow:var(--shadow);border-left:4px solid var(--brand)}
+.card .k{font-size:13px;color:var(--ink-soft);font-weight:500}
+.card .v{font-family:var(--head);font-size:30px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--ink-soft)}
+.card.over{border-left-color:var(--over)} .card.under{border-left-color:var(--under)}
+.card.over .v{color:var(--over-ink)} .card.under .v{color:var(--under-ink)} .card.warn .v{color:#8a6300}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;color:var(--ink-soft)}
+.note b{color:var(--ink)}
+.sel{display:none;align-items:center;gap:10px;margin-bottom:12px}
+.sel .sp2{background:var(--surface-2);border:1px solid var(--brand);border-radius:999px;padding:7px 14px;color:var(--ink)}
+.sel.show{display:flex}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;border-top:3px solid transparent;background-image:linear-gradient(var(--surface),var(--surface)),linear-gradient(90deg,var(--brand) 0%,var(--brand) 55%,var(--over) 100%);background-origin:border-box;background-clip:padding-box,border-box}
+.ph{display:flex;align-items:center;gap:10px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ph h2{margin:0;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
+.ph .c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12px;color:var(--ink-mute)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 14px;cursor:pointer;font-size:12px;font-weight:600;color:var(--brand-deep)}
+:root[data-theme=dark] .btn{color:var(--ink)}
+.btn:hover{border-color:var(--brand)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px}
+@media(max-width:1100px){.row2,.row3{grid-template-columns:1fr}}
+.tw{overflow:auto;max-height:380px}
+table{border-collapse:collapse;width:100%;font-size:12px;table-layout:fixed}
+th{position:sticky;top:0;background:#1b3a9e;color:#fff;text-align:left;padding:5px 6px;cursor:pointer;white-space:normal;line-height:1.15;border-bottom:1px solid var(--line);user-select:none;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme=dark] th{background:#1a2f72}
+th.n,td.n{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:2px 6px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+td.dv{font-weight:600;color:var(--ink)}
+td.two{line-height:1.18;padding-top:3px;padding-bottom:3px}
+td.two .t1,td.two .t2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.two .t1{color:var(--ink)} td.two .t2{color:var(--ink-mute);font-size:11px}
+th.fz,td.fz{position:sticky;z-index:2;background:var(--surface)}
+th.fz{z-index:4;background:#1b3a9e}
+:root[data-theme=dark] th.fz{background:#1a2f72}
+tbody tr:nth-child(even) td.fz{background:color-mix(in srgb,var(--surface-2) 45%,var(--surface))}
+tbody tr.click:hover td.fz{background:var(--surface-2)}
+th.fzl,td.fzl{box-shadow:inset -2px 0 0 #b9cdf0,4px 0 6px -4px rgba(27,58,158,.35)}
+tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+tbody tr.click{cursor:pointer} tbody tr.click:hover{background:var(--surface-2)}
+tbody tr.on{outline:2px solid var(--brand);outline-offset:-2px}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.tag.dsd{background:var(--under-soft);color:var(--under-ink)}
+.tag.cen{background:var(--over-soft);color:var(--over-ink)}
+.tag.nf{background:var(--surface-2);color:var(--ink-mute)}
+.empty{padding:26px;text-align:center;color:var(--ink-mute)}
+svg text{font-family:var(--font)}
+.chart{padding:6px 8px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-soft);padding:2px 12px 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.tip{position:fixed;pointer-events:none;background:#111;color:#fff;padding:4px 8px;border-radius:4px;font-size:12px;z-index:9;display:none}
+#loading{padding:60px;text-align:center;color:var(--ink-soft)}
+.demo{background:#f5b800;color:#14224d;text-align:center;font-weight:700;padding:4px}
+footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" style="display:none">DEMO DATA - not real numbers. Run update_dashboard.bat to build the real data.</div>
+<header><div class="wrap hrow">
+  <div class="brand"><div class="logo"><img src="data:image/png;base64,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" alt="Logo" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></div><div><h1>Stock Loss Profiling</h1><p>Where stock loss (PHY&minus;SAP+Initial QTY &lt; 0) is concentrated: which outlets, which suppliers (DSD) or Central Distribution (Centralized), which categories, and how it trends month to month. <span id="focusWindow" style="font-weight:600"></span></p></div></div>
+  <div class="status"><span class="pill" id="winPill"></span><span class="meta" id="metaTxt"></span><button class="ibtn" id="themeBtn" title="Light / dark">Light / Dark</button></div>
+</div></header>
+<section class="filters"><div class="wrap"><div class="fgrid" id="filters"></div><div class="fActive" id="fActive"></div></div></section>
+<main class="wrap">
+  <p class="intro" id="intro">Every row below is an Outlet + Article pair with stock movement at some point in the loaded data. Stock Loss Value/Qty is a NET figure: loss (negative PHY-SAP+Initial QTY) and excess/overage (positive) both count, netted against each other - a pair that had more excess than loss over the period shows up as a negative number. Distribution Type tells you whether that article reaches the outlet by Direct Store Distribution (a named supplier) or from the Central Distribution Centre. <span id="scopeNote" style="font-weight:600"></span></p>
+  <div id="loading">Loading data...</div>
+  <div id="app" style="display:none">
+    <div class="cards" id="cards"></div>
+    <div class="sel" id="sel"></div>
+
+    <div class="panel"><div class="ph"><h2>Monthly Stock Loss Trend</h2><span class="c" id="trendC"></span></div><div class="chart" id="trendChart"></div></div>
+
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel"><div class="ph"><h2>Loss Value by Master Category (6 master categories)</h2><span style="flex:1"></span><span style="font-size:11.5px;color:var(--ink-mute);margin-right:10px">bars = Loss Value (left) &middot; <span style="color:var(--bar);font-weight:700">—</span> line = Loss as % of Received (right, total category receiving, all outlets)</span><span id="masterLegend"></span></div><div class="chart" id="masterChart"></div></div>
+    </div>
+
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel"><div class="ph"><h2 id="catT">Loss Value by Category (top 15, 6 master categories only)</h2><span style="flex:1"></span><span style="font-size:11.5px;color:var(--ink-mute);margin-right:10px">bars = Loss Value (left) &middot; <span style="color:var(--bar);font-weight:700">—</span> line = Loss as % of Received (right, total category receiving, all outlets)</span><span id="catLegend"></span></div><div class="chart" id="catChart"></div></div>
+    </div>
+
+    <div class="panel"><div class="ph"><h2>Top Outlet &times; Supplier — Stock Loss Value &amp; % of Received</h2><span class="c" id="osChartC"></span><span style="flex:1"></span><span id="osLegend"></span></div><div class="chart" id="osChart"></div></div>
+    <div id="pOutletSupplier"></div>
+    <div id="pDetail"></div>
+
+    <div id="pOutlets"></div>
+    <div id="pSuppliers"></div>
+
+    <footer id="foot"></footer>
+  </div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+"use strict";
+/* ============================== core helpers (same conventions as RecvDash / PricingWatch) ============================== */
+const $=s=>document.querySelector(s);
+const fmt=(x,dp=0)=>(x==null||!isFinite(x))?'–':Number(x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const pc=(x,dp=1)=>(x==null||!isFinite(x))?'–':fmt(x,dp)+'%';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let M=null,OVERALL=[],MONTHLY=[],OS_STATS=new Map(),RECEIVING_PAIRS=[];
+const expandedOutlets=new Set();
+const DEF={from:'',to:'',master:'',cat:'',dist:'',outlet:'',article:'',supplier:'',region:'',zone:''};
+let F=Object.assign({},DEF);
+/* sentinel Master Category filter value standing in for "blank/not one of
+   the 6" (an article outside cfg["master_categories"], backend-canonicalized
+   to null) - lets someone filter down to just that, or pick a real master
+   category to exclude it, from the same dropdown. */
+const OTHER_MASTER='__other__';
+const SORT={};
+
+async function gz(name){
+  try{const r=await fetch('data/'+name+'.json.gz?v='+Date.now());if(!r.ok)return null;
+    return await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();}catch(e){return null}
+}
+async function load(){
+  const r=await fetch('data/meta.json?v='+Date.now());M=await r.json();
+  const [overall,monthly,osRaw,recvPairsRaw]=await Promise.all([gz('stockloss_overall'),gz('stockloss_monthly'),gz('stockloss_outlet_supplier'),gz('stockloss_receiving_pairs')]);
+  OVERALL=(overall||[]).map(r=>({o:r[0],a:r[1],qty:r[2],value:r[3],monthsWithLoss:r[4],incidents:r[5],dist:r[6],sup:r[7]||[],recvCount:r[8]||0,recvValue:r[9]||0}));
+  MONTHLY=(monthly||[]).map(r=>({o:r[0],a:r[1],m:r[2],qty:r[3],value:r[4],incidents:r[5]}));
+  OS_STATS=new Map((osRaw||[]).map(r=>[r[0]*1000000+r[1],{count:r[2],value:r[3]}]));
+  /* RECEIVING_PAIRS - EVERY Outlet+Article pair that was ever actually
+     received (built in build_stockloss_data.py straight from the receiving
+     data, independent of whether that pair also has a stock-loss row), so
+     Received Value can be computed by filtering this complete dataset the
+     SAME way Stock Loss Value is filtered from OVERALL - never by summing a
+     total that only covers pairs with a matching loss row. Falls back to an
+     empty array for an older meta/data build (pre-rebuild) that doesn't have
+     this file yet - recvValueForFilters() below then returns null and the
+     UI says a rebuild is needed instead of showing a half-true number. */
+  RECEIVING_PAIRS=(recvPairsRaw||[]).map(r=>({o:r[0],a:r[1],recvCount:r[2],recvValue:r[3],dist:r[4],sup:r[5]||[]}));
+}
+/* ============================== filtering ============================== */
+const tokens=s=>s.split(/[,;\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+function pairMatch(r){
+  const O=M.outlets[r.o],A=M.articles[r.a];
+  if(F.dist&&r.dist!==F.dist)return false;
+  if(F.master&&(A.master||OTHER_MASTER)!==F.master)return false;
+  if(F.cat&&(A.category||'')!==F.cat)return false;
+  if(F.region&&(O.region||'')!==F.region)return false;
+  if(F.zone&&(O.zone||'')!==F.zone)return false;
+  if(F.outlet){const tk=tokens(F.outlet),c=(O.code||'').toLowerCase(),nm=(O.name||'').toLowerCase();if(!tk.some(t=>c===t||(t.length>1&&nm.includes(t))))return false}
+  if(F.article){const tk=tokens(F.article),c=(A.code||'').toLowerCase(),nm=(A.name||'').toLowerCase();if(!tk.some(t=>c===t||(t.length>1&&nm.includes(t))))return false}
+  if(F.supplier){const tk=tokens(F.supplier);const names=(r.sup||[]).map(i=>(M.suppliers[i]||'').toLowerCase());if(!tk.some(t=>names.some(n=>n.includes(t))))return false}
+  return true;
+}
+/* a pair with a blank Outlet or Article Code (source data had no code at all)
+   still carries real stock-loss qty/value, which the KPI cards above keep
+   counting - it just never gets listed as a specific Outlet+Article row in
+   any table or chart below, since there's no real article to show. */
+function pairIsReal(r){return !!(M.outlets[r.o].code&&M.articles[r.a].code)}
+/* KPI cards and the "all categories" chart intentionally show EVERY pair,
+   including one whose article sits outside the 6-category Master Category
+   whitelist or in an excluded Category - the backend keeps that data (only
+   canonicalizes/blanks the label, never drops the row) specifically so
+   totals stay complete. The per-article-breakdown TABLES below are the only
+   place that narrows to just the 6: M.articles[i].master is truthy only for
+   those 6 (canonical_master() in the backend nulls everything else). */
+function isSixMaster(r){return !!M.articles[r.a].master}
+
+/* ===================== Article/Category/Supplier scoring =====================
+   Per row (within whichever peer group - same Article, same Category, or same
+   Supplier - the three are scored independently):
+     (a) Stock Loss Value contribution within the group: highest tier = 4,
+         mid = 3, low (but >0) = 1, zero = 0.
+     (b) Loss-as-%-of-Received within the group: highest tier = 2, mid = 1,
+         low/unknown = 0.
+     (c) Appears in more than 2 months-with-loss: +1, else +0 (same value at
+         every level - it's a property of the row, not of the peer group).
+   Total 0-7, colored: 7-6 red, 5-4 light red, 3-2 orange, 1 yellow, 0 none. */
+function quantile(sortedAsc,q){
+  if(!sortedAsc.length)return 0;
+  const pos=(sortedAsc.length-1)*q,base=Math.floor(pos),rest=pos-base;
+  return sortedAsc[base+1]!==undefined?sortedAsc[base]+rest*(sortedAsc[base+1]-sortedAsc[base]):sortedAsc[base];
+}
+/* items: array of refs; getVal(item)->number|null. tierScores: scores low->high,
+   e.g. [1,3,4] for 3 tiers or [0,1,2] for 3 tiers starting at 0. Returns a
+   Map(item -> score); items with no value or value<=0 score the lowest (first
+   element if it's 0, else 0). */
+function quantileTiers(items,getVal,tierScores){
+  const scoreMap=new Map();items.forEach(it=>scoreMap.set(it,0));
+  const withVal=items.map(it=>({it,v:getVal(it)})).filter(x=>x.v!=null&&x.v>0);
+  if(!withVal.length)return scoreMap;
+  const vals=withVal.map(x=>x.v).sort((a,b)=>a-b);
+  if(vals.length===1){scoreMap.set(withVal[0].it,tierScores[tierScores.length-1]);return scoreMap}
+  const n=tierScores.length,cuts=[];
+  for(let i=1;i<n;i++)cuts.push(quantile(vals,i/n));
+  withVal.forEach(x=>{let tier=0;for(let i=0;i<cuts.length;i++)if(x.v>cuts[i])tier=i+1;scoreMap.set(x.it,tierScores[tier])});
+  return scoreMap;
+}
+function scoreColor(total){
+  // diverging blue -> red severity scale: worst scores read as vivid red,
+  // mildest flagged scores read as blue, keeping the whole dashboard on the
+  // same blue/red base palette instead of an unrelated orange/yellow ramp.
+  if(total>=6)return'#e21436';   // 7-6 vivid red - worst
+  if(total>=4)return'#f26a82';   // 5-4 light red
+  if(total>=2)return'#0d6dff';   // 3-2 vivid blue
+  if(total>=1)return'#9db9ff';   // 1 light blue - mildest
+  return null;                   // 0 - no color
+}
+function scoreBadge(total){
+  const c=scoreColor(total);
+  if(c==null)return'<span class="n" style="color:'+css('--ink-mute')+'">'+total+'</span>';
+  return'<span class="n" style="display:inline-block;min-width:22px;padding:1px 7px;border-radius:10px;background:'+c+';color:'+(total>=4?'#fff':'#0a1230')+';font-weight:700">'+total+'</span>';
+}
+/* computes a Map of row -> total score (0-7), ranking each row only against
+   its peers with the SAME Article Code (loss-value contribution + loss-as-
+   %-of-received + loss in >2 months, within that one article). */
+function computeArticleScores(rows){
+  const byArticle=new Map();
+  rows.forEach(r=>(byArticle.get(r.a)||byArticle.set(r.a,[]).get(r.a)).push(r));
+  const lvr=r=>r.recvValue>0?(r.value/r.recvValue*100):null;
+  const freq=r=>r.monthsWithLoss>2?1:0;
+  const out=new Map();
+  for(const peers of byArticle.values()){
+    const valScore=quantileTiers(peers,p=>p.value,[1,3,4]);
+    const lvrScore=quantileTiers(peers,lvr,[0,1,2]);
+    peers.forEach(p=>out.set(p,valScore.get(p)+lvrScore.get(p)+freq(p)));
+  }
+  return out;
+}
+/* generic "rank this entity (a supplier, an outlet, ...) against every other
+   entity of the same kind, globally" version of the same 0-7 formula -
+   rows here are already one-per-entity aggregates, so the whole array IS
+   the peer group (no further grouping needed). */
+function entityScores(rows,getValue,getRecvValue,getMonthsMax){
+  const valScore=quantileTiers(rows,getValue,[1,3,4]);
+  const lvrScore=quantileTiers(rows,r=>{const rv=getRecvValue(r),v=getValue(r);return rv>0?(v/rv*100):null},[0,1,2]);
+  const out=new Map();
+  rows.forEach(r=>out.set(r,(valScore.get(r)||0)+(lvrScore.get(r)||0)+(getMonthsMax(r)>2?1:0)));
+  return out;
+}
+/* supplier rows are rebuilt separately for the Top Suppliers table and for
+   the Outlet x Supplier table's expanded sub-rows, so their score is keyed
+   by supplier index (si) and computed once here, then looked up by si in
+   both places - "against all suppliers everywhere", not just within one
+   outlet. */
+function computeSupplierScoreMap(pairs){
+  const rows=supplierAgg(pairs);
+  const sc=entityScores(rows,r=>r.value,r=>r.recvValue,r=>r.monthsMax);
+  const map=new Map();
+  rows.forEach(r=>map.set(r.si,sc.get(r)||0));
+  return{rows,map};
+}
+function monthIdxOf(label){return M.months.indexOf(label)}
+function totalMonths(){return M.total_investigating_months||M.months.length}
+function rangeIdx(){
+  let fi=F.from?monthIdxOf(F.from):0, ti=F.to?monthIdxOf(F.to):M.months.length-1;
+  if(fi<0)fi=0; if(ti<0)ti=M.months.length-1; if(fi>ti){const t=fi;fi=ti;ti=t}
+  return[fi,ti];
+}
+function isFullRange(fi,ti){return fi<=0&&ti>=M.months.length-1}
+/* re-aggregate each pair's qty/value/incidents from the monthly rows that fall inside [fi,ti];
+   outside the full range this replaces the all-time totals so every card/table/chart reflects
+   only the selected months. Pairs with zero loss in the range are dropped. */
+function pairsForRange(basePairs,fi,ti){
+  if(isFullRange(fi,ti))return basePairs;
+  const keyMap=new Map(basePairs.map(p=>[p.o*1000000+p.a,p]));
+  const sums=new Map();
+  MONTHLY.forEach(r=>{if(r.m<fi||r.m>ti)return;const key=r.o*1000000+r.a;if(!keyMap.has(key))return;
+    let s=sums.get(key);if(!s){s={qty:0,value:0,incidents:0};sums.set(key,s)}s.qty+=r.qty;s.value+=r.value;s.incidents+=r.incidents;});
+  const out=[];
+  for(const[key,s]of sums){if(s.qty===0&&s.value===0&&s.incidents===0)continue;out.push(Object.assign({},keyMap.get(key),s));}
+  return out;
+}
+function filteredPairs(){
+  const base=OVERALL.filter(pairMatch);
+  const[fi,ti]=rangeIdx();
+  return pairsForRange(base,fi,ti);
+}
+/* ============================== rendering: cards ============================== */
+const card=(k,v,s,c)=>'<div class="card '+(c||'')+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="s">'+(s||'')+'</div></div>';
+function distTag(d){return d==='DSD'?'<span class="tag dsd">DSD</span>':d==='Centralized'?'<span class="tag cen">Centralized</span>':'<span class="tag nf">Supplier not found</span>'}
+/* Received Value for the top cards: same "see all actual receiving, not just
+   the part tied to a matching loss pair" principle as the Master Category /
+   Category charts. Whenever the only things narrowing the view are the
+   Master Category and/or Category filters (plus the date range, which never
+   applies to Received Value - see pairsForRange), this uses the matching
+   unconfined total from meta.json: category_received, master_received, or
+   (nothing picked) the grand total across every receiving row that exists,
+   M.totals.total_received. Only when a filter that the backend can't total
+   ahead of time - Outlet, Region, Zone, Supplier, Article, Distribution Type
+   - actually narrows the view does this fall back to summing each matched
+   pair's own recvValue (which still only covers pairs with BOTH a loss row
+   and a receiving row at that exact Outlet+Article, so it understates). */
+/* Received Value, anywhere in the dashboard that needs a total rather than a
+   per-pair lookup, is computed by filtering RECEIVING_PAIRS - the complete,
+   independent "every Outlet+Article pair ever actually received" dataset -
+   with the SAME pairMatch() used for Stock Loss Value, never by summing each
+   stock-loss pair's own recvValue (which only ever covers pairs that also
+   have a receiving row at that exact Outlet+Article, understating the true
+   total).
+
+   recvScan(overrides,addFn) is the one building block: ONE pass over
+   RECEIVING_PAIRS, optionally with a few F fields temporarily swapped (e.g.
+   clearing F.master/F.cat so a chart can bucket across every value of that
+   dimension instead of just the one currently selected), calling addFn for
+   every row that still passes pairMatch(). Every helper below is built on
+   top of this single pass - a table with N rows/buckets (N outlets, N
+   suppliers, N categories) must never scan RECEIVING_PAIRS N times, or it
+   scales as rows*buckets and can hang the page on real data (millions of
+   receiving pairs, at Radin's volume).
+
+   Returns value/map:null when RECEIVING_PAIRS hasn't loaded yet (older data
+   build, pre-rebuild) so callers can tell "no receiving at all" apart from
+   "this field doesn't exist yet". */
+function recvScan(overrides,addFn){
+  if(!RECEIVING_PAIRS.length)return false;
+  const saved={};
+  if(overrides)for(const k in overrides){saved[k]=F[k];F[k]=overrides[k];}
+  try{for(const r of RECEIVING_PAIRS)if(pairMatch(r))addFn(r);}
+  finally{if(overrides)for(const k in overrides)F[k]=saved[k];}
+  return true;
+}
+function recvTotal(overrides){
+  let v=0,n=0;
+  const ok=recvScan(overrides,r=>{v+=r.recvValue;n++});
+  return{value:ok?v:null,count:n};
+}
+/* keyFn(r) must return exactly one bucket key (or null/''/falsy to exclude
+   that row) - for Master Category/Category/Outlet breakdowns, one row is
+   always exactly one bucket. */
+function recvByKey(keyFn,overrides){
+  const map=new Map();
+  const ok=recvScan(overrides,r=>{const k=keyFn(r);if(!k)return;const x=map.get(k)||{value:0,count:0};x.value+=r.recvValue;x.count++;map.set(k,x)});
+  return{map,ok};
+}
+/* Supplier breakdowns are different: one receiving row can carry SEVERAL
+   supplier indices (r.sup), so it contributes to several buckets at once -
+   and supplier identity needs an exact index match, not pairMatch()'s
+   text-token search against supplier NAMES (which would over-match whenever
+   one supplier's name sits inside another's). keyFn(r,si) builds the bucket
+   key per (row, supplier index) pair - e.g. si alone for the Suppliers tab,
+   or r.o+'|'+si for the Outlet x Supplier table. */
+function recvBySupplier(keyFn,overrides){
+  const map=new Map();
+  const ok=recvScan(overrides,r=>{(r.sup||[]).forEach(si=>{const k=keyFn(r,si);if(k==null)return;const x=map.get(k)||{value:0,count:0};x.value+=r.recvValue;x.count++;map.set(k,x)})});
+  return{map,ok};
+}
+function renderCards(pairs){
+  const qty=pairs.reduce((s,r)=>s+r.qty,0),value=pairs.reduce((s,r)=>s+r.value,0),incidents=pairs.reduce((s,r)=>s+r.incidents,0),pairCount=pairs.length;
+  const recv=recvTotal();
+  const recvValue=recv.value;
+  const lossPct=(recvValue!=null&&recvValue>0)?(value/recvValue*100):null;
+  const recvNote=recvValue==null
+    ?'rebuild the dashboard data to get this (needs stockloss_receiving_pairs.json.gz)'
+    :'all actual receiving under the current filters · '+fmt(recv.count)+' Outlet+Article pairs received something';
+  const[fi,ti]=rangeIdx(),rangeLabel=isFullRange(fi,ti)?'all months':(M.months[fi]+' → '+M.months[ti]);
+  $('#cards').innerHTML=
+    card('Total Stock Loss Value',fmt(value),rangeLabel+' · Outlet+Article pairs: '+fmt(pairCount),'over')+
+    card('Total Stock Loss Qty',fmt(qty),'net units (loss minus any excess/overage, PHY-SAP+Initial QTY)')+
+    card('Loss Incidents',fmt(incidents),'all loss + excess rows counted')+
+    card('Received Value',recvValue==null?'—':fmt(recvValue),recvNote,'under')+
+    card('Loss as % of Received',recvValue==null?'—':pc(lossPct,1),'can exceed 100% - a real sign of heavy loss relative to what came in','over');
+}
+/* ============================== charts (same SVG bar-chart pattern as PricingWatch) ============================== */
+function showTip(e,t){$('#tip').textContent=t;$('#tip').style.display='block';$('#tip').style.left=(e.clientX+12)+'px';$('#tip').style.top=(e.clientY+12)+'px'}
+function hideTip(){$('#tip').style.display='none'}
+function bindTips(host){host.querySelectorAll('[data-t]').forEach(e=>{e.onmousemove=ev=>showTip(ev,e.dataset.t);e.onmouseleave=hideTip})}
+function svgVBars(host,items,color,opt){
+  opt=opt||{};
+  if(!items.length){host.innerHTML='<div class="empty">No data for the current filters.</div>';return}
+  const W=Math.max(520,host.clientWidth||520),H=240,m={l:60,r:20,t:16,b:70},w=W-m.l-m.r,h=H-m.t-m.b,n=items.length,bw=w/n,mx=Math.max(...items.map(i=>i.v))||1;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
+  for(let i=0;i<=4;i++){const y=m.t+h-h*i/4;s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+css('--line')+'"/><text x="'+(m.l-6)+'" y="'+(y+4)+'" font-size="10.5" text-anchor="end" fill="'+css('--ink-mute')+'">'+fmt(mx*i/4)+'</text>'}
+  items.forEach((it,i)=>{const bh=it.v/mx*h,x=m.l+i*bw,inSel=!opt.sel||(i>=opt.sel[0]&&i<=opt.sel[1]);
+    s+='<rect x="'+(x+bw*.15)+'" y="'+(m.t+h-bh)+'" width="'+bw*.7+'" height="'+bh+'" rx="3" fill="'+(it.color||color)+'" opacity="'+(inSel?1:.3)+'" data-t="'+esc(it.k)+': '+fmt(it.v)+(inSel?'':' (outside selected range)')+'"/>';
+    s+='<text transform="translate('+(x+bw/2)+','+(m.t+h+10)+') rotate('+(n>8?55:0)+')" text-anchor="'+(n>8?'start':'middle')+'" font-size="10.5" fill="'+(inSel?css('--ink-soft'):css('--ink-mute'))+'">'+esc(it.k.slice(0,16))+'</text>';
+  });
+  host.innerHTML=s+'</svg>';bindTips(host);
+}
+function svgVBarsLine(host,items,color,lineColor){
+  // same bars as svgVBars, plus a line (its own right-hand axis) overlaid on
+  // top for a second parameter per item (e.g. Loss as % of Received) - so one
+  // chart shows both "how much" (bars, left axis) and "how bad relative to
+  // what came in" (line, right axis) at once.
+  if(!items.length){host.innerHTML='<div class="empty">No data for the current filters.</div>';return}
+  const W=Math.max(520,host.clientWidth||520),H=260,m={l:60,r:54,t:16,b:70},w=W-m.l-m.r,h=H-m.t-m.b,n=items.length,bw=w/n;
+  const mx=Math.max(...items.map(i=>i.v))||1;
+  const line_mx=Math.max(1,...items.map(i=>i.v2||0))*1.15;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
+  for(let i=0;i<=4;i++){const y=m.t+h-h*i/4;
+    s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+css('--line')+'"/>'+
+       '<text x="'+(m.l-6)+'" y="'+(y+4)+'" font-size="10.5" text-anchor="end" fill="'+css('--ink-mute')+'">'+fmt(mx*i/4)+'</text>'+
+       '<text x="'+(W-m.r+6)+'" y="'+(y+4)+'" font-size="10.5" text-anchor="start" fill="'+lineColor+'">'+(line_mx*i/4).toFixed(0)+'%</text>';
+  }
+  items.forEach((it,i)=>{const bh=it.v/mx*h,x=m.l+i*bw;
+    s+='<rect x="'+(x+bw*.15)+'" y="'+(m.t+h-bh)+'" width="'+bw*.7+'" height="'+bh+'" rx="3" fill="'+(it.color||color)+'" data-t="'+esc(it.k)+': '+fmt(it.v)+'"/>';
+    s+='<text transform="translate('+(x+bw/2)+','+(m.t+h+10)+') rotate('+(n>8?55:0)+')" text-anchor="'+(n>8?'start':'middle')+'" font-size="10.5" fill="'+css('--ink-soft')+'">'+esc(it.k.slice(0,16))+'</text>';
+  });
+  const pts=items.map((it,i)=>{const x=m.l+i*bw+bw/2,y=m.t+h-Math.min(1,(it.v2||0)/line_mx)*h;return[x,y,it]});
+  s+='<polyline points="'+pts.map(p=>p[0]+','+p[1]).join(' ')+'" fill="none" stroke="'+lineColor+'" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity=".92"/>';
+  pts.forEach(([x,y,it])=>{s+='<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+lineColor+'" stroke="'+css('--surface')+'" stroke-width="2" data-t="'+esc(it.k)+': '+pc(it.v2,1)+' of received"/>';});
+  host.innerHTML=s+'</svg>';bindTips(host);
+}
+function svgHBars(host,items,color){
+  if(!items.length){host.innerHTML='<div class="empty">No data for the current filters.</div>';return}
+  const W=Math.max(380,host.clientWidth||380),rh=26,H=items.length*rh+16,lw=140,mx=Math.max(...items.map(i=>i.v))||1;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
+  items.forEach((it,i)=>{const y=8+i*rh,bw=(W-lw-70)*it.v/mx;
+    s+='<text x="'+(lw-6)+'" y="'+(y+16)+'" text-anchor="end" font-size="12" fill="'+css('--ink-soft')+'">'+esc(it.k)+'</text>'+
+       '<rect x="'+lw+'" y="'+(y+2)+'" width="'+Math.max(1,bw)+'" height="'+(rh-8)+'" rx="4" fill="'+color+'" data-t="'+esc(it.k)+': '+fmt(it.v)+'"/>'+
+       '<text x="'+(lw+bw+6)+'" y="'+(y+16)+'" font-size="12" font-weight="700" fill="'+css('--ink')+'">'+fmt(it.v)+'</text>';});
+  host.innerHTML=s+'</svg>';bindTips(host);
+}
+function renderTrend(basePairs){
+  // uses basePairs (every other filter applied, but NOT the date range) so the full timeline
+  // is always visible; the selected From/To range is highlighted on top of it.
+  const keys=new Set(basePairs.map(p=>p.o*1000000+p.a));
+  const byMonth=new Map();
+  MONTHLY.forEach(r=>{if(!keys.has(r.o*1000000+r.a))return;byMonth.set(r.m,(byMonth.get(r.m)||0)+r.value)});
+  const items=M.months.map((lab,i)=>({k:lab,v:byMonth.get(i)||0}));
+  const[fi,ti]=rangeIdx();
+  svgVBars($('#trendChart'),items,css('--bar'),{sel:isFullRange(fi,ti)?null:[fi,ti]});
+  $('#trendC').textContent=M.months.length+' months loaded'+(isFullRange(fi,ti)?'':' — selected range highlighted');
+}
+/* Category/Master Category Received Value, for these two charts only, comes
+   from M.category_received / M.master_received (built in build_stockloss_data.py
+   from EVERY receiving row for an article in that bucket, at any outlet,
+   whether or not that pair also shows up on the loss side, and whether it
+   classified DSD, Centralized, or "Supplier not found" on the loss side) -
+   NOT from summing each pair's own recvValue, which only ever covers pairs
+   that also have a stock-loss row and so understates the true total. Falls
+   back to the old pair-summed total if an older meta.json (pre-rebuild)
+   doesn't have these fields yet. */
+/* a pair whose article has no Category on file (M.articles[r.a].category
+   blank) is left out of THIS chart - there's no real category to total its
+   receiving under, so keeping it would reopen the kind of outlier problem
+   the Master Category "(Other)" bucket had. */
+function renderCatChart(pairs){
+  const m=new Map();
+  pairs.filter(pairIsReal).filter(isSixMaster).filter(r=>M.articles[r.a].category).forEach(r=>{const c=M.articles[r.a].category;
+    let x=m.get(c);if(!x){x={value:0,monthsMax:0};m.set(c,x)}
+    x.value+=r.value;x.monthsMax=Math.max(x.monthsMax,r.monthsWithLoss);});
+  const{map:recvMap}=recvByKey(r=>M.articles[r.a].category,{cat:''});
+  const agg=[...m.entries()].map(([k,x])=>Object.assign({k,recvValue:(recvMap.get(k)||{}).value||0},x));
+  const scores=entityScores(agg,r=>r.value,r=>r.recvValue,r=>r.monthsMax);
+  const items=agg.map(r=>({k:r.k,v:r.value,v2:r.recvValue>0?(r.value/r.recvValue*100):0,color:scoreColor(scores.get(r)||0)||css('--over')}))
+    .sort((a,b)=>b.v-a.v).slice(0,15);
+  svgVBarsLine($('#catChart'),items,css('--over'),css('--bar'));
+}
+/* Master Category breakdown - restricted to the 6-category whitelist only.
+   The "(Other / not in the 6)" bucket is excluded here: it is usually a tiny
+   sliver of Loss Value with a huge, erratic Loss-%-of-Received (near-zero
+   Received Value), which blew out the line's right-hand axis and flattened
+   every real category's line - so it's left out of this chart (still
+   reachable via the Master Category filter dropdown elsewhere). */
+function renderMasterChart(pairs){
+  const m=new Map();
+  pairs.filter(pairIsReal).filter(isSixMaster).forEach(r=>{const mc=M.articles[r.a].master;
+    let x=m.get(mc);if(!x){x={value:0,monthsMax:0};m.set(mc,x)}
+    x.value+=r.value;x.monthsMax=Math.max(x.monthsMax,r.monthsWithLoss);});
+  const{map:recvMap}=recvByKey(r=>M.articles[r.a].master,{master:'',cat:''});
+  const agg=[...m.entries()].map(([k,x])=>Object.assign({k,recvValue:(recvMap.get(k)||{}).value||0},x));
+  const scores=entityScores(agg,r=>r.value,r=>r.recvValue,r=>r.monthsMax);
+  const items=agg.map(r=>({k:r.k,v:r.value,v2:r.recvValue>0?(r.value/r.recvValue*100):0,color:scoreColor(scores.get(r)||0)||css('--over')})).sort((a,b)=>b.v-a.v);
+  svgVBarsLine($('#masterChart'),items,css('--over'),css('--bar'));
+}
+/* ============================== tables (same renderTable/toCSV/download/panel pattern) ============================== */
+function panel(id,title,extra){return'<div class="panel"><div class="ph"><h2>'+title+'</h2><span class="c"></span><span style="flex:1"></span>'+(extra||'')+'<button class="btn" data-csv="'+id+'">Download CSV</button></div><div id="'+id+'"></div></div>'}
+/* fixed per-column widths so no single column (a badge, a long header, a
+   list of names) can stretch the whole table - explicit c.w wins, else a
+   sensible default by column kind. table-layout:fixed scales these
+   proportionally to fill the available width. */
+function colWidth(c){
+  if(c.w)return c.w;
+  if(c.k==='score'||/^score/.test(c.k))return 64;
+  if(c.two)return 150;
+  if(c.k==='dist')return 110;
+  if(c.k==='sup')return 150;
+  if(c.k==='master'||c.k==='cat'||c.k==='mix')return 110;
+  if(c.k==='name')return 140;
+  if(c.k==='region'||c.k==='zone')return 80;
+  if(c.n)return 80;
+  return 100;
+}
+function renderTable(host,id,cols,rows,o){
+  o=o||{};const st=SORT[id]||(SORT[id]=o.sort||{k:null,d:1});
+  if(st.k){const c=cols.find(c=>c.k===st.k);if(c){const g=c.s||(r=>r[c.k]);rows=rows.slice().sort((a,b)=>{const x=g(a),y=g(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x<y?-1:x>y?1:0)*st.d})}}
+  const max=o.max||500,vis=rows.slice(0,max);
+  let h='<div class="tw"><table><colgroup>'+cols.map(c=>'<col style="width:'+colWidth(c)+'px">').join('')+'</colgroup><thead><tr>'+cols.map(c=>'<th class="'+(c.n?'n':'')+'" data-k="'+c.k+'">'+esc(c.h)+(st.k===c.k?(st.d>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>';
+  vis.forEach((r,i)=>{const rs=o.rowStyle?o.rowStyle(r):'';h+='<tr class="'+(o.click?'click ':'')+'" data-i="'+i+'"'+(rs?' style="'+rs+'"':'')+'>'+cols.map(c=>{
+    if(c.two){const a=c.top(r),b=c.sub(r);return'<td class="two" title="'+esc(a+' - '+b)+'"><div class="t1">'+esc(a)+'</div><div class="t2">'+esc(b)+'</div></td>'}
+    const v=c.f?c.f(r):r[c.k],cls=(c.n?'n ':'')+(c.html?'':'');
+    return c.html?'<td class="'+cls+'">'+v+'</td>':'<td class="'+cls+'" title="'+esc(v)+'">'+esc(v)+'</td>';
+  }).join('')+'</tr>'});
+  h+='</tbody></table></div>';
+  if(!rows.length)h='<div class="empty">'+(o.empty||'No rows for the current filters.')+'</div>';
+  host.innerHTML=h;
+  host.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(st.k===k)st.d=-st.d;else{st.k=k;st.d=1}renderTable(host,id,cols,rows,o)});
+  if(o.click)host.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>o.click(vis[+tr.dataset.i]));
+  const cnt=host.parentElement.querySelector('.c');if(cnt)cnt.textContent=fmt(rows.length)+' rows'+(rows.length>max?' (top '+max+'; CSV has all)':'');
+  host._csv=()=>toCSV(cols,rows);
+}
+function toCSV(cols,rows){
+  const q=v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const hd=c=>c.two?[q(c.h+' Code'),q(c.h+' Name')]:[q(c.h)],cl=(c,r)=>c.two?[q(c.top(r)),q(c.sub(r))]:[q(c.csvf?c.csvf(r):(c.f?c.f(r):r[c.k]))];
+  return '﻿'+[cols.map(hd).flat().join(',')].concat(rows.map(r=>cols.map(c=>cl(c,r)).flat().join(','))).join('\r\n');
+}
+function download(name,host){
+  if(!host._csv)return;const b=new Blob([host._csv()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+/* ============================== drill-down selection ============================== */
+function setSel(outletCode,supplierName){F.outlet=outletCode||'';F.supplier=supplierName||'';syncInputs();render();
+  document.getElementById('pDetail').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function renderSel(){
+  const el=$('#sel'),hasO=!!tokens(F.outlet).length,hasS=!!tokens(F.supplier).length,has=hasO||hasS;
+  el.className='sel'+(has?' show':'');
+  el.innerHTML=has?'<span class="sp2">'+(hasO?'<b>Outlet:</b> '+esc(F.outlet)+' ':'')+(hasS?'<b>Supplier:</b> '+esc(F.supplier)+' ':'')+'— the Full Detail table below shows only its matching pairs.</span> <button class="btn" id="selX">Clear</button>':'';
+  if(has)$('#selX').onclick=()=>setSel('','');
+}
+/* ============================== pages ============================== */
+function scoreLegend(peerDesc){
+  return'<span style="font-size:11px;opacity:.75;margin-right:10px">Score (0–7) = how this row ranks vs. '+peerDesc+': loss-value contribution (0-4) + loss-as-%-of-received (0-2) + loss in &gt;2 months (0-1). '+
+    scoreBadge(7)+' '+scoreBadge(5)+' '+scoreBadge(3)+' '+scoreBadge(1)+' '+scoreBadge(0)+'</span>';
+}
+function buildPages(){
+  $('#pOutletSupplier').innerHTML=panel('tOutletSupplier','Outlet &times; Supplier — Stock Loss vs. What Was Received',
+    '<span style="font-size:11.5px;color:var(--ink-mute);margin-right:8px">Click a row for its article detail below · click ▸ to expand suppliers</span>'+scoreLegend('every other outlet (outlet rows) or supplier (supplier rows), globally'));
+  $('#pOutlets').innerHTML=panel('tOutlets','Top Outlets by Stock Loss Value',scoreLegend('every other outlet, globally'));
+  $('#pSuppliers').innerHTML=panel('tSuppliers','Top Suppliers by Stock Loss Value (DSD only)',scoreLegend('every other supplier, globally'));
+  $('#pDetail').innerHTML=panel('tDetail','Full Detail — every Outlet + Article pair with loss',scoreLegend('other Outlet+Article rows of the same Article Code'));
+  $('#catLegend').innerHTML=scoreLegend('every other category, globally');
+  $('#masterLegend').innerHTML=scoreLegend('every other master category, globally');
+  $('#osLegend').innerHTML=scoreLegend('every other supplier, globally');
+  document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>download('stockloss_'+b.dataset.csv,$('#'+b.dataset.csv)));
+}
+/* ---------- Outlet x Supplier: outlet-level rollup with per-supplier breakdown ---------- */
+function outletSupplierAgg(pairs){
+  // supplier-level rows (StkLoss comes from the currently filtered pairs - respects month/
+  // category/region/etc; Received count/value is the ACTUAL total this outlet has received
+  // from this supplier - every article, not just ones that also show loss - via
+  // recvTotalForSupplier(), filtered against RECEIVING_PAIRS, not a loss-pair sum)
+  const bySupplier=new Map(); // key "o|si" -> row
+  pairs.filter(pairIsReal).filter(isSixMaster).filter(r=>r.dist==='DSD').forEach(r=>{
+    (r.sup||[]).forEach(si=>{
+      const key=r.o+'|'+si;
+      let x=bySupplier.get(key);
+      if(!x){
+        x={o:r.o,si,name:M.suppliers[si]||'(unknown)',qty:0,value:0,articles:new Set(),cats:new Set(),recvCount:0,recvValue:0,incidents:0,monthsMax:0};
+        bySupplier.set(key,x);
+      }
+      x.qty+=r.qty;x.value+=r.value;x.articles.add(r.a);x.cats.add(M.articles[r.a].category||'(none)');x.incidents+=r.incidents;x.monthsMax=Math.max(x.monthsMax,r.monthsWithLoss);
+    });
+  });
+  const supplierRows=[...bySupplier.values()];
+  const{map:recvMap}=recvBySupplier((r,si)=>r.o+'|'+si);
+  supplierRows.forEach(s=>{const rt=recvMap.get(s.o+'|'+s.si);s.recvValue=(rt&&rt.value)||0;s.recvCount=(rt&&rt.count)||0;});
+  const byOutlet=new Map();
+  supplierRows.forEach(s=>{
+    let o=byOutlet.get(s.o);
+    if(!o){const O=M.outlets[s.o];o={o:s.o,code:O.code,name:O.name,region:O.region,zone:O.zone,qty:0,value:0,articles:new Set(),cats:new Set(),recvCount:0,recvValue:0,suppliers:[],incidents:0,monthsMax:0};byOutlet.set(s.o,o)}
+    o.qty+=s.qty;o.value+=s.value;s.articles.forEach(a=>o.articles.add(a));s.cats.forEach(c=>o.cats.add(c));o.recvCount+=s.recvCount;o.recvValue+=s.recvValue;o.suppliers.push(s);o.incidents+=s.incidents;o.monthsMax=Math.max(o.monthsMax,s.monthsMax);
+  });
+  const outletRows=[...byOutlet.values()];
+  outletRows.forEach(o=>o.suppliers.sort((a,b)=>b.value-a.value));
+  outletRows.sort((a,b)=>b.value-a.value);
+  return outletRows;
+}
+/* like svgHBars, but each bar's label also carries "X% of received" so Stock
+   Loss Value and Loss-as-%-of-Received show together in one view instead of
+   two separate charts. */
+function svgHBarsPct(host,items,color,onClick){
+  if(!items.length){host.innerHTML='<div class="empty">No data for the current filters.</div>';return}
+  const W=Math.max(420,host.clientWidth||420),rh=26,H=items.length*rh+16,lw=170,mx=Math.max(...items.map(i=>i.v))||1;
+  const cur=onClick?'cursor:pointer':'';
+  let s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
+  items.forEach((it,i)=>{const y=8+i*rh,bw=(W-lw-130)*it.v/mx;
+    const pctTxt=it.pct==null?'n/a% of received':pc(it.pct,1)+' of received';
+    const tip=esc(it.k)+': '+fmt(it.v)+' stock loss, '+pctTxt+(it.score!=null?', score '+it.score:'')+(onClick?' — click to filter the table below':'');
+    s+='<g'+(onClick?' data-idx="'+i+'" style="'+cur+'"':'')+'>'+
+       '<rect x="0" y="'+y+'" width="'+W+'" height="'+rh+'" fill="transparent"/>'+
+       '<text x="'+(lw-6)+'" y="'+(y+16)+'" text-anchor="end" font-size="12" fill="'+css('--ink-soft')+'" style="'+cur+'">'+esc(it.k)+'</text>'+
+       '<rect x="'+lw+'" y="'+(y+2)+'" width="'+Math.max(1,bw)+'" height="'+(rh-8)+'" rx="4" fill="'+(it.color||color)+'" style="'+cur+'" data-t="'+tip+'"/>'+
+       '<text x="'+(lw+bw+6)+'" y="'+(y+16)+'" font-size="12" font-weight="700" fill="'+css('--ink')+'">'+fmt(it.v)+'</text>'+
+       '<text x="'+(W-4)+'" y="'+(y+16)+'" text-anchor="end" font-size="11" fill="'+css('--ink-mute')+'">'+esc(pctTxt)+'</text>'+
+       '</g>';});
+  host.innerHTML=s+'</svg>';bindTips(host);
+  if(onClick)host.querySelectorAll('[data-idx]').forEach(g=>g.onclick=()=>onClick(items[+g.dataset.idx]));
+}
+function renderOutletSupplierChart(outletRows,supplierScoreMap){
+  const items=[];
+  outletRows.forEach(o=>o.suppliers.forEach(s=>{
+    const sc=supplierScoreMap.get(s.si)||0;
+    items.push({k:o.code+' · '+s.name,v:s.value,pct:s.recvValue>0?(s.value/s.recvValue*100):null,
+      score:sc,color:scoreColor(sc)||css('--over'),outletCode:o.code,supplierName:s.name});
+  }));
+  items.sort((a,b)=>b.v-a.v);
+  // clicking a bar sets the same Outlet/Supplier filter as clicking its row in
+  // the table below (setSel -> F.outlet/F.supplier -> render()), so it's an
+  // overall filter affecting every card, chart and table on the page, not
+  // just this one chart or the table directly underneath it.
+  svgHBarsPct($('#osChart'),items.slice(0,15),css('--over'),it=>setSel(it.outletCode,it.supplierName));
+  $('#osChartC').textContent=fmt(items.length)+' Outlet+Supplier combinations';
+}
+function renderOutletSupplierTable(outletRows,supplierScoreMap){
+  const host=$('#tOutletSupplier');
+  if(!outletRows.length){host.innerHTML='<div class="empty">No DSD pairs for the current filters.</div>';return}
+  const ratio=o=>o.recvValue>0?(o.value/o.recvValue*100):null;
+  const supScore=s=>supplierScoreMap.get(s.si)||0;
+  // outlet row gets its own score (ranked against every other outlet in this
+  // table, same 0-7 formula) so the combined column is never blank - outlet
+  // rows show the outlet's score, supplier sub-rows show the supplier's.
+  const outletScores=entityScores(outletRows,o=>o.value,o=>o.recvValue,o=>o.monthsMax);
+  const supRow=(s,oCode)=>{
+    const sr=s.recvValue>0?(s.value/s.recvValue*100):null;
+    const rowC=scoreColor(supScore(s)),rowStyle=rowC?' style="box-shadow:inset 4px 0 0 '+rowC+'"':'';
+    return'<tr class="click"'+rowStyle+' data-sup-o="'+s.o+'" data-sup-si="'+s.si+'"><td></td>'+
+      '<td class="dv" title="'+esc(s.name)+'">↳ '+esc(s.name)+'</td>'+
+      '<td class="n" title="'+fmt(s.value)+'">'+fmt(s.value)+'</td>'+
+      '<td class="n" title="'+fmt(s.qty)+'">'+fmt(s.qty)+'</td>'+
+      '<td class="n" title="'+fmt(s.recvCount)+'">'+fmt(s.recvCount)+'</td>'+
+      '<td class="n" title="'+fmt(s.recvValue)+'">'+fmt(s.recvValue)+'</td>'+
+      '<td class="n" title="'+pc(sr,1)+'">'+pc(sr,1)+'</td>'+
+      '<td class="n" title="'+(fmt(s.monthsMax)+' / '+totalMonths())+'">'+fmt(s.monthsMax)+' / '+totalMonths()+'</td>'+
+      '<td class="n" title="'+fmt(s.incidents)+'">'+fmt(s.incidents)+'</td>'+
+      '<td class="n" title="'+fmt(s.articles.size)+'">'+fmt(s.articles.size)+'</td>'+
+      '<td class="n" title="'+fmt(s.cats.size)+'">'+fmt(s.cats.size)+'</td>'+
+      '<td class="n" title="1">1</td>'+
+      '<td class="n">'+scoreBadge(supScore(s))+'</td></tr>';
+  };
+  let h='<div class="tw"><table><colgroup>'+
+    '<col style="width:26px"><col style="width:170px"><col style="width:90px"><col style="width:80px">'+
+    '<col style="width:80px"><col style="width:90px"><col style="width:85px"><col style="width:85px">'+
+    '<col style="width:75px"><col style="width:70px"><col style="width:75px"><col style="width:70px"><col style="width:60px">'+
+    '</colgroup><thead><tr>'+
+    '<th style="width:26px"></th><th>Outlet / Supplier</th><th class="n">Stock Loss Value</th><th class="n">Stock Loss Qty</th>'+
+    '<th class="n">Times Received</th><th class="n">Received Value</th><th class="n">Loss as % of Received</th>'+
+    '<th class="n">Months With Loss</th><th class="n">Loss Incidents</th>'+
+    '<th class="n">Articles Affected</th><th class="n">Categories Affected</th><th class="n">Outlets Affected</th><th class="n">Score</th>'+
+    '</tr></thead><tbody>';
+  outletRows.forEach(o=>{
+    const open=expandedOutlets.has(o.o);
+    const oScore=outletScores.get(o)||0,rowC=scoreColor(oScore),rowStyle=rowC?' style="box-shadow:inset 4px 0 0 '+rowC+'"':'';
+    h+='<tr class="click"'+rowStyle+' data-outlet-toggle="'+o.o+'">'+
+      '<td style="text-align:center;cursor:pointer">'+(open?'▾':'▸')+'</td>'+
+      '<td class="two" data-outlet-sel="'+o.o+'"><div class="t1">'+esc(o.code)+'</div><div class="t2">'+esc(o.name||'')+' · '+esc(o.suppliers.length)+' supplier'+(o.suppliers.length===1?'':'s')+'</div></td>'+
+      '<td class="n dv">'+fmt(o.value)+'</td><td class="n">'+fmt(o.qty)+'</td>'+
+      '<td class="n">'+fmt(o.recvCount)+'</td><td class="n">'+fmt(o.recvValue)+'</td>'+
+      '<td class="n">'+pc(ratio(o),1)+'</td>'+
+      '<td class="n">'+fmt(o.monthsMax)+' / '+totalMonths()+'</td><td class="n">'+fmt(o.incidents)+'</td>'+
+      '<td class="n">'+fmt(o.articles.size)+'</td><td class="n">'+fmt(o.cats.size)+'</td><td class="n">1</td>'+
+      '<td class="n">'+scoreBadge(oScore)+'</td></tr>';
+    if(open)o.suppliers.forEach(s=>h+=supRow(s,o.code));
+  });
+  h+='</tbody></table></div>';
+  host.innerHTML=h;
+  host.querySelectorAll('tr[data-outlet-toggle]').forEach(tr=>tr.querySelector('td').onclick=e=>{e.stopPropagation();const o=+tr.dataset.outletToggle;if(expandedOutlets.has(o))expandedOutlets.delete(o);else expandedOutlets.add(o);renderOutletSupplierTable(outletRows,supplierScoreMap)});
+  host.querySelectorAll('[data-outlet-sel]').forEach(td=>td.onclick=()=>setSel(M.outlets[+td.dataset.outletSel].code));
+  host.querySelectorAll('tr[data-sup-o]').forEach(tr=>tr.onclick=()=>setSel(M.outlets[+tr.dataset.supO].code,M.suppliers[+tr.dataset.supSi]));
+  const cnt=host.parentElement.querySelector('.c');if(cnt)cnt.textContent=fmt(outletRows.length)+' outlets';
+  host._csv=()=>{
+    const q=v=>{v=v==null?'':String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+    const lines=[['Outlet Code','Outlet Name','Supplier','Stock Loss Value','Stock Loss Qty','Times Received','Received Value','Loss % of Received','Months With Loss','Total Investigating Months','Loss Incidents','Articles Affected','Categories Affected','Outlets Affected','Supplier Score (global)'].map(q).join(',')];
+    outletRows.forEach(o=>o.suppliers.forEach(s=>{const sr=s.recvValue>0?(s.value/s.recvValue*100):'';
+      lines.push([o.code,o.name,s.name,s.value,s.qty,s.recvCount,s.recvValue,sr,s.monthsMax,totalMonths(),s.incidents,s.articles.size,s.cats.size,1,supScore(s)].map(q).join(','));}));
+    return '﻿'+lines.join('\r\n');
+  };
+}
+/* Received Value per outlet is the ACTUAL total that outlet has received -
+   every article it was ever sent, not just ones that also show loss - via
+   recvTotal({outlet:...}), which respects every other active filter
+   (Region/Zone/Master Category/Category/etc) the same way pairMatch() does
+   for Stock Loss Value. */
+function outletAgg(pairs){
+  const m=new Map();
+  pairs.filter(pairIsReal).filter(isSixMaster).forEach(r=>{const o=r.o;let x=m.get(o);if(!x){const O=M.outlets[o];x={o,code:O.code,name:O.name,region:O.region,zone:O.zone,qty:0,value:0,incidents:0,monthsMax:0,pairs:0,cats:new Set()};m.set(o,x)}
+    x.qty+=r.qty;x.value+=r.value;x.incidents+=r.incidents;x.monthsMax=Math.max(x.monthsMax,r.monthsWithLoss);x.pairs++;x.cats.add(M.articles[r.a].category||'(none)');});
+  const rows=[...m.values()];
+  const{map:recvMap}=recvByKey(r=>M.outlets[r.o].code,{outlet:''});
+  rows.forEach(x=>{const rt=recvMap.get(x.code);x.recvValue=(rt&&rt.value)||0;x.recvCount=(rt&&rt.count)||0;});
+  return rows;
+}
+/* supplier-level rollup (DSD only). Received Value is the ACTUAL total this
+   supplier has delivered across every outlet it serves, not just outlets
+   that also show loss for this supplier - via recvBySupplier(), filtered
+   against RECEIVING_PAIRS by supplier index (exact match, not the substring
+   text search pairMatch() uses for the Supplier filter box). */
+function supplierAgg(pairs){
+  const m=new Map();
+  pairs.filter(pairIsReal).filter(isSixMaster).filter(r=>r.dist==='DSD').forEach(r=>{(r.sup||[]).forEach(si=>{
+    let x=m.get(si);
+    if(!x)x={si,name:M.suppliers[si]||'(unknown)',value:0,qty:0,outlets:new Set(),articles:new Set(),cats:new Set(),pairs:0,incidents:0,monthsMax:0},m.set(si,x);
+    x.value+=r.value;x.qty+=r.qty;x.outlets.add(r.o);x.articles.add(r.a);x.cats.add(M.articles[r.a].category||'(none)');x.pairs++;x.incidents+=r.incidents;x.monthsMax=Math.max(x.monthsMax,r.monthsWithLoss);
+  });});
+  const rows=[...m.values()];
+  const{map:recvMap}=recvBySupplier((r,si)=>si);
+  rows.forEach(x=>{const rt=recvMap.get(x.si);x.recvValue=(rt&&rt.value)||0;x.recvCount=(rt&&rt.count)||0;});
+  return rows;
+}
+/* every aggregated table below ends with the SAME block of columns, in the
+   SAME order, so the tables read the same way left-to-right: Total Loss
+   Value, Total Loss Qty, Received Value, Loss as % of Received, Months With
+   Loss, Loss Incidents, Articles Affected, Categories Affected, Outlets
+   Affected, then that table's own Score last. A count that's trivially 1 for
+   a given row (e.g. "Outlets Affected" on a table that's already one row per
+   outlet) is still shown, for the same reason. */
+function lvrOf(r){return r.recvValue>0?(r.value/r.recvValue*100):null}
+function renderOutlets(pairs){
+  const rows=outletAgg(pairs);
+  const scores=entityScores(rows,r=>r.value,r=>r.recvValue,r=>r.monthsMax);
+  const cols=[
+    {k:'oc',h:'Outlet',two:true,top:r=>r.code,sub:r=>r.name||'',s:r=>r.value},
+    {k:'region',h:'Region',f:r=>r.region||''},
+    {k:'zone',h:'Zone',f:r=>r.zone||''},
+    {k:'value',h:'Total Loss Value',n:1,f:r=>fmt(r.value),s:r=>r.value},
+    {k:'qty',h:'Total Loss Qty',n:1,f:r=>fmt(r.qty),s:r=>r.qty},
+    {k:'recvValue',h:'Received Value',n:1,f:r=>fmt(r.recvValue),s:r=>r.recvValue},
+    {k:'lvr',h:'Loss as % of Received',n:1,f:r=>pc(lvrOf(r),1),csvf:r=>lvrOf(r)==null?'':lvrOf(r),s:r=>lvrOf(r)},
+    {k:'months',h:'Months With Loss',n:1,f:r=>fmt(r.monthsMax)+' / '+totalMonths(),s:r=>r.monthsMax},
+    {k:'incidents',h:'Loss Incidents',n:1,f:r=>fmt(r.incidents),s:r=>r.incidents},
+    {k:'pairs',h:'Articles Affected',n:1,f:r=>fmt(r.pairs),s:r=>r.pairs},
+    {k:'cats',h:'Categories Affected',n:1,f:r=>fmt(r.cats.size),s:r=>r.cats.size},
+    {k:'outletsAff',h:'Outlets Affected',n:1,f:r=>'1',csvf:r=>1,s:r=>1},
+    {k:'score',h:'Outlet Score',n:1,html:true,f:r=>scoreBadge(scores.get(r)||0),csvf:r=>scores.get(r)||0,s:r=>scores.get(r)||0},
+  ];
+  renderTable($('#tOutlets'),'tOutlets',cols,rows.slice().sort((a,b)=>b.value-a.value),{sort:{k:'value',d:-1},click:r=>setSel(r.code),rowStyle:r=>{const c=scoreColor(scores.get(r)||0);return c?'box-shadow:inset 4px 0 0 '+c:''}});
+}
+function renderSuppliers(pairs,supplierScoreInfo){
+  const rows=supplierScoreInfo.rows,scores=supplierScoreInfo.map;
+  const cols=[
+    {k:'name',h:'Supplier'},
+    {k:'value',h:'Total Loss Value',n:1,f:r=>fmt(r.value),s:r=>r.value},
+    {k:'qty',h:'Total Loss Qty',n:1,f:r=>fmt(r.qty),s:r=>r.qty},
+    {k:'recvValue',h:'Received Value',n:1,f:r=>fmt(r.recvValue),s:r=>r.recvValue},
+    {k:'lvr',h:'Loss as % of Received',n:1,f:r=>pc(lvrOf(r),1),csvf:r=>lvrOf(r)==null?'':lvrOf(r),s:r=>lvrOf(r)},
+    {k:'months',h:'Months With Loss',n:1,f:r=>fmt(r.monthsMax)+' / '+totalMonths(),s:r=>r.monthsMax},
+    {k:'incidents',h:'Loss Incidents',n:1,f:r=>fmt(r.incidents),s:r=>r.incidents},
+    {k:'articles',h:'Articles Affected',n:1,f:r=>fmt(r.articles.size),s:r=>r.articles.size},
+    {k:'cats',h:'Categories Affected',n:1,f:r=>fmt(r.cats.size),s:r=>r.cats.size},
+    {k:'outlets',h:'Outlets Affected',n:1,f:r=>fmt(r.outlets.size),s:r=>r.outlets.size},
+    {k:'score',h:'Supplier Score',n:1,html:true,f:r=>scoreBadge(scores.get(r.si)||0),csvf:r=>scores.get(r.si)||0,s:r=>scores.get(r.si)||0},
+  ];
+  renderTable($('#tSuppliers'),'tSuppliers',cols,rows.slice().sort((a,b)=>b.value-a.value),{sort:{k:'value',d:-1},empty:'No DSD pairs for the current filters.',rowStyle:r=>{const c=scoreColor(scores.get(r.si)||0);return c?'box-shadow:inset 4px 0 0 '+c:''}});
+}
+function renderDetail(pairs){
+  const realPairs=pairs.filter(pairIsReal).filter(isSixMaster);
+  const scores=computeArticleScores(realPairs);
+  const cols=[
+    {k:'oc',h:'Outlet',two:true,top:r=>M.outlets[r.o].code,sub:r=>M.outlets[r.o].name||'',s:r=>r.value},
+    {k:'ac',h:'Article',two:true,top:r=>M.articles[r.a].code,sub:r=>M.articles[r.a].name||'',s:r=>r.value},
+    {k:'master',h:'Master Category',f:r=>M.articles[r.a].master||''},
+    {k:'cat',h:'Category',f:r=>M.articles[r.a].category||''},
+    {k:'dist',h:'Distribution Type',html:true,f:r=>distTag(r.dist),csvf:r=>r.dist},
+    {k:'sup',h:'Supplier(s)',f:r=>(r.sup||[]).map(i=>M.suppliers[i]).join(', ')},
+    {k:'value',h:'Total Loss Value',n:1,f:r=>fmt(r.value),s:r=>r.value},
+    {k:'qty',h:'Total Loss Qty',n:1,f:r=>fmt(r.qty),s:r=>r.qty},
+    {k:'recvValue',h:'Received Value',n:1,f:r=>fmt(r.recvValue),s:r=>r.recvValue},
+    {k:'lvr',h:'Loss as % of Received',n:1,f:r=>pc(lvrOf(r),1),csvf:r=>lvrOf(r)==null?'':lvrOf(r),s:r=>lvrOf(r)},
+    {k:'months',h:'Months With Loss',n:1,f:r=>fmt(r.monthsWithLoss)+' / '+totalMonths(),s:r=>r.monthsWithLoss},
+    {k:'incidents',h:'Loss Incidents',n:1,f:r=>fmt(r.incidents),s:r=>r.incidents},
+    {k:'articlesAff',h:'Articles Affected',n:1,f:r=>'1',csvf:r=>1,s:r=>1},
+    {k:'catsAff',h:'Categories Affected',n:1,f:r=>'1',csvf:r=>1,s:r=>1},
+    {k:'outletsAff',h:'Outlets Affected',n:1,f:r=>'1',csvf:r=>1,s:r=>1},
+    {k:'scoreArt',h:'Article Score',n:1,html:true,f:r=>scoreBadge(scores.get(r)||0),csvf:r=>scores.get(r)||0,s:r=>scores.get(r)||0},
+  ];
+  renderTable($('#tDetail'),'tDetail',cols,realPairs.sort((a,b)=>b.value-a.value),{sort:{k:'value',d:-1},max:2000,rowStyle:r=>{const c=scoreColor(scores.get(r)||0);return c?'box-shadow:inset 4px 0 0 '+c:''}});
+}
+/* ============================== filters UI ============================== */
+function uniqSorted(arr){return[...new Set(arr)].filter(Boolean).sort((a,b)=>a.localeCompare(b))}
+function catOptionsHTML(){
+  const cats=uniqSorted(M.articles.filter(a=>!F.master||(a.master||OTHER_MASTER)===F.master).map(a=>a.category));
+  return '<option value="">All categories</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+}
+function buildFilters(){
+  // default the From Month filter to the earliest loaded month (today that's
+  // Oct26; it'll be whatever the earliest focus month is once Dec/Jan etc.
+  // join automatically) rather than leaving it on "Use All"
+  if(!F.from&&M.months&&M.months.length)F.from=M.months[0];
+  const masters=uniqSorted(M.articles.map(a=>a.master));
+  const regions=uniqSorted(M.outlets.map(o=>o.region));
+  const zones=uniqSorted(M.outlets.map(o=>o.zone));
+  const h=[];
+  const monthOpts='<option value="">Use All</option>'+M.months.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join('');
+  h.push('<div class="f"><label>From Month</label><select id="fFrom">'+monthOpts+'</select></div>');
+  h.push('<div class="f"><label>To Month</label><select id="fTo">'+monthOpts+'</select></div>');
+  h.push('<div class="f"><label>Master Category</label><select id="fMaster"><option value="">All master categories</option>'+masters.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')+'<option value="'+OTHER_MASTER+'">(Other / not in the 6)</option></select></div>');
+  h.push('<div class="f"><label>Category</label><select id="fCat">'+catOptionsHTML()+'</select></div>');
+  h.push('<div class="f"><label>Distribution Type</label><select id="fDist"><option value="">All types</option><option value="DSD">DSD</option><option value="Centralized">Centralized</option><option value="Supplier not found">Supplier not found</option></select></div>');
+  h.push('<div class="f"><label>Region</label><select id="fRegion"><option value="">All regions</option>'+regions.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('')+'</select></div>');
+  h.push('<div class="f"><label>Zone</label><select id="fZone"><option value="">All zones</option>'+zones.map(z=>'<option value="'+esc(z)+'">'+esc(z)+'</option>').join('')+'</select></div>');
+  h.push('<div class="f"><label>Outlet (code or name)</label><input id="fOutlet" placeholder="e.g. C012, Dhanmondi"></div>');
+  h.push('<div class="f"><label>Article (code or name)</label><input id="fArt" placeholder="e.g. 2100001"></div>');
+  h.push('<div class="f full" style="display:flex;align-items:flex-end;gap:10px"><div style="max-width:320px;flex:0 0 auto"><label>Supplier (DSD only)</label><input id="fSup" placeholder="e.g. Acme Foods"></div><button id="fClear" type="button" style="margin-left:auto;padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:12.5px;white-space:nowrap">Clear Filters</button></div>');
+  $('#filters').innerHTML=h.join('');
+  $('#fFrom').onchange=e=>{F.from=e.target.value;render()};
+  $('#fTo').onchange=e=>{F.to=e.target.value;render()};
+  $('#fMaster').onchange=e=>{F.master=e.target.value;F.cat='';$('#fCat').innerHTML=catOptionsHTML();$('#fCat').value='';render()};
+  $('#fCat').onchange=e=>{F.cat=e.target.value;render()};
+  $('#fDist').onchange=e=>{F.dist=e.target.value;render()};
+  $('#fRegion').onchange=e=>{F.region=e.target.value;render()};
+  $('#fZone').onchange=e=>{F.zone=e.target.value;render()};
+  $('#fOutlet').oninput=debounce(e=>{F.outlet=e.target.value;render()});
+  $('#fArt').oninput=debounce(e=>{F.article=e.target.value;render()});
+  $('#fSup').oninput=debounce(e=>{F.supplier=e.target.value;render()});
+  $('#fClear').onclick=resetFilters;
+}
+function resetFilters(){
+  F=Object.assign({},DEF);
+  if(M.months&&M.months.length)F.from=M.months[0]; // same default the page loads with
+  syncInputs();
+  render();
+}
+// The filter bar is frozen (position:sticky) so it - and this summary of
+// whatever is currently narrowing the data (period, dropdowns, outlet/
+// supplier, including the ones set by clicking a chart/table row via
+// setSel()) - stays on screen while scrolling through the charts/tables
+// below, instead of only being visible back at the top of the page.
+function renderFilterSummary(){
+  const el=$('#fActive');if(!el)return;
+  const chips=[];
+  if(F.from||F.to)chips.push('<b>Period:</b> '+esc(F.from||'Start')+' – '+esc(F.to||'Latest'));
+  if(F.master)chips.push('<b>Master Cat:</b> '+esc(F.master));
+  if(F.cat)chips.push('<b>Category:</b> '+esc(F.cat));
+  if(F.dist)chips.push('<b>Dist. Type:</b> '+esc(F.dist));
+  if(F.region)chips.push('<b>Region:</b> '+esc(F.region));
+  if(F.zone)chips.push('<b>Zone:</b> '+esc(F.zone));
+  if(tokens(F.outlet).length)chips.push('<b>Outlet:</b> '+esc(F.outlet));
+  if(tokens(F.article).length)chips.push('<b>Article:</b> '+esc(F.article));
+  if(tokens(F.supplier).length)chips.push('<b>Supplier:</b> '+esc(F.supplier));
+  el.className='fActive'+(chips.length?' show':'');
+  if(!chips.length){el.innerHTML='';return}
+  el.innerHTML='<span class="fchips">'+chips.map(c=>'<span class="fchip">'+c+'</span>').join('')+'</span>'+
+    '<button class="btn" id="fActiveClear" type="button">Clear All</button>';
+  $('#fActiveClear').onclick=resetFilters;
+}
+function debounce(fn,ms){let t;return e=>{clearTimeout(t);const v=e.target.value;t=setTimeout(()=>fn({target:{value:v}}),220)}}
+function syncInputs(){
+  $('#fFrom').value=F.from;$('#fTo').value=F.to;$('#fMaster').value=F.master;$('#fCat').innerHTML=catOptionsHTML();$('#fCat').value=F.cat;$('#fDist').value=F.dist;$('#fRegion').value=F.region;$('#fZone').value=F.zone;
+  $('#fOutlet').value=F.outlet;$('#fArt').value=F.article;$('#fSup').value=F.supplier;
+}
+/* ============================== render + init ============================== */
+function render(){
+  try{
+    const basePairs=OVERALL.filter(pairMatch);
+    const[fi,ti]=rangeIdx();
+    const pairs=pairsForRange(basePairs,fi,ti);
+    renderCards(pairs);renderSel();renderFilterSummary();renderTrend(basePairs);renderMasterChart(pairs);renderCatChart(pairs);
+    const outletSupplierRows=outletSupplierAgg(pairs);
+    const supplierScoreInfo=computeSupplierScoreMap(pairs);
+    renderOutletSupplierChart(outletSupplierRows,supplierScoreInfo.map);renderOutletSupplierTable(outletSupplierRows,supplierScoreInfo.map);
+    renderDetail(pairs);
+    renderOutlets(pairs);renderSuppliers(pairs,supplierScoreInfo);
+  }catch(e){console.error(e);$('#foot').textContent='Render error: '+e.message}
+}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('sl-theme',t)}catch(e){}}
+(async function(){
+  let t=null;try{t=localStorage.getItem('sl-theme')}catch(e){}
+  if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';setTheme(t);
+  $('#themeBtn').onclick=()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render()};
+  try{await load()}catch(e){$('#loading').innerHTML='Could not load data/meta.json ('+esc(e.message)+'). Open the dashboard with open_dashboard.bat (a plain double-click on index.html cannot read the data files).';return}
+  buildFilters();buildPages();syncInputs();
+  $('#metaTxt').textContent='Data built '+(M.generated_at||'').replace('T',' ').slice(0,19);
+  $('#winPill').textContent=fmt(M.totals.outlet_article_pairs)+' Outlet+Article pairs · '+fmt(M.totals.total_loss_value)+' total loss value';
+  if(M.months&&M.months.length){
+    const win=M.months.length>1?(M.months[0]+' – '+M.months[M.months.length-1]):M.months[0];
+    $('#focusWindow').textContent='Figures below cover '+win+' only.';
+    const invTotal=M.total_investigating_months||M.months.length;
+    $('#scopeNote').textContent='Tables, charts and the From/To filter cover '+win+
+      ' and automatically extend to any later month as soon as that month\'s data is loaded - no rebuild changes needed. '+
+      '"Months With Loss" / "Loss Incidents" instead reflect the complete investigation so far ('+invTotal+' months, Jan26 onward), which also grows on its own. '+
+      'From Month defaults to '+M.months[0]+'; pick "Use All" to clear it.';
+  }
+  if(M.demo)$('#demo').style.display='block';
+  $('#foot').textContent='Stock Loss Value/Qty = net of every row\'s PHY-SAP+Initial QTY/Value (loss rows negative, excess/overage rows positive, both summed) - a pair with more excess than loss over the period shows as a negative number. DSD/Centralized/Supplier not found classification matches Outlet+Article against the MySQL receiving table (real goods-receipt movement types only, date not used).';
+  $('#loading').style.display='none';$('#app').style.display='';
+  render();
+})();
+</script>
+</body>
+</html>

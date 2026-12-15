@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+# raw receiving data - never push this to the (public) repo
+recv_frozen_archive.json.gz
+recv_freeze_state.json
+data/stockloss_profile.csv
+data/stockloss_profile_monthly.csv
