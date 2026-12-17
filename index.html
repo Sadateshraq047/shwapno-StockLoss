@@ -1009,12 +1009,19 @@ function lossPctClass(p){if(p==null)return'';if(p>=5)return'lp-hi';if(p>=2)retur
    built fresh from the current rolling month window every render, and this
    tab has no per-table CSV/sort chrome - the one Download Excel Report
    button is this tab's only export). */
+/* On-screen cap: real (non-demo) data can push By Article and especially
+   By Shop+Category / By Shop+Category+Article into many thousands of rows.
+   Painting all of them as one giant innerHTML string is what froze the
+   page before (on top of the lazy-render fix above). The Excel download
+   is unaffected - addReportSheet always writes every row, uncapped. */
+const REPORT_SCREEN_CAP=500;
 function renderReportTable(host,countEl,labelHeaders,rows,months){
   const metric=REPORT_METRIC;
   if(!rows.length){host.innerHTML='<div class="empty">No rows for the current filters.</div>';if(countEl)countEl.textContent='0 rows';return}
+  const shown=rows.length>REPORT_SCREEN_CAP?rows.slice(0,REPORT_SCREEN_CAP):rows;
   let h='<div class="tw repTable"><table><thead><tr>'+labelHeaders.map(lh=>'<th>'+esc(lh)+'</th>').join('')+
     months.map(m=>'<th class="n">'+esc(m)+'</th>').join('')+'<th class="n">Total</th><th class="n">Loss%</th></tr></thead><tbody>';
-  rows.forEach(r=>{
+  shown.forEach(r=>{
     const cols=r.cols||[r.label];
     const vals=r[metric],total=metric==='value'?r.totalValue:r.totalQty;
     h+='<tr>'+cols.map(c=>'<td title="'+esc(c)+'">'+esc(c)+'</td>').join('')+
@@ -1023,8 +1030,9 @@ function renderReportTable(host,countEl,labelHeaders,rows,months){
       '<td class="n '+lossPctClass(r.lossPct)+'">'+pc(r.lossPct,1)+'</td></tr>';
   });
   h+='</tbody></table></div>';
+  if(rows.length>REPORT_SCREEN_CAP)h+='<div class="empty">Showing the top '+fmt(REPORT_SCREEN_CAP)+' of '+fmt(rows.length)+' rows by Total, sorted highest first. The Excel download always has every row.</div>';
   host.innerHTML=h;
-  if(countEl)countEl.textContent=fmt(rows.length)+' rows';
+  if(countEl)countEl.textContent=fmt(rows.length)+' rows'+(rows.length>REPORT_SCREEN_CAP?' (showing top '+fmt(REPORT_SCREEN_CAP)+')':'');
 }
 function renderReporting(basePairs){
   const g=buildReportGroups(basePairs);
@@ -1039,10 +1047,16 @@ function renderReporting(basePairs){
 }
 let REPORT_GROUPS=null;
 /* ---------- tabs ---------- */
+let CURRENT_TAB='profiling';
 function showTab(name){
+  CURRENT_TAB=name;
   document.querySelectorAll('.tabBtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
   $('#viewProfiling').style.display=name==='profiling'?'':'none';
   $('#viewReporting').style.display=name==='reporting'?'':'none';
+  // Build/refresh the Reporting tab's tables only now, on the switch INTO
+  // it, and only if something (a filter, the metric toggle) changed since
+  // the last time it was shown - never while it's sitting hidden.
+  if(name==='reporting'&&REPORT_DIRTY&&LAST_BASE_PAIRS){renderReporting(LAST_BASE_PAIRS);REPORT_DIRTY=false}
 }
 /* ---------- colorful, frozen-pane Excel export (ExcelJS) ---------- */
 const BRAND_ARGB='FF1548E0',OVER_ARGB='FFE21436',HEAD_ARGB='FF0B2F9C',STRIPE_ARGB='FFE4EAFC',TOTAL_ARGB='FFDCE6FF';
@@ -1105,6 +1119,7 @@ async function downloadReportExcel(){
   finally{btn.disabled=false;btn.textContent=was;}
 }
 /* ============================== render + init ============================== */
+let LAST_BASE_PAIRS=null,REPORT_DIRTY=true;
 function render(){
   try{
     const basePairs=OVERALL.filter(pairMatch);
@@ -1116,7 +1131,16 @@ function render(){
     renderOutletSupplierChart(outletSupplierRows,supplierScoreInfo.map);renderOutletSupplierTable(outletSupplierRows,supplierScoreInfo.map);
     renderDetail(pairs);
     renderOutlets(pairs);renderSuppliers(pairs,supplierScoreInfo);
-    renderReporting(basePairs);
+    /* The Reporting tab's 5 pivot tables are NOT rebuilt here even though
+       filters just changed - with real (non-demo) data they can run into
+       many thousands of rows (By Shop+Category+Article especially), and
+       recomputing + re-painting all 5 on every filter keystroke, even while
+       that tab sits hidden behind Profiling, is exactly what froze the page
+       (ANR/"Page Unresponsive"). Instead we just remember the new basePairs
+       and mark the report stale; showTab() below does the actual work, and
+       only when the Reporting tab is the one being switched TO. */
+    LAST_BASE_PAIRS=basePairs;REPORT_DIRTY=true;
+    if(CURRENT_TAB==='reporting'){renderReporting(basePairs);REPORT_DIRTY=false}
   }catch(e){console.error(e);$('#foot').textContent='Render error: '+e.message}
 }
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('sl-theme',t)}catch(e){}}
