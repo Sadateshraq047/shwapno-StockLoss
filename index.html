@@ -185,7 +185,6 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
     <div class="panel"><div class="ph"><h2>By Category</h2><span class="c" id="repCatC"></span></div><div id="repCat"></div></div>
     <div class="panel"><div class="ph"><h2>By Shop + Category</h2><span class="c" id="repShopCatC"></span></div><div id="repShopCat"></div></div>
     <div class="panel"><div class="ph"><h2>By Article</h2><span class="c" id="repArticleC"></span></div><div id="repArticle"></div></div>
-    <div class="panel"><div class="ph"><h2>By Shop + Category + Article</h2><span class="c" id="repShopCatArticleC"></span></div><div id="repShopCatArticle"></div></div>
   </div>
 
   </div>
@@ -970,24 +969,39 @@ function buildReportGroups(basePairs){
   const posOfMIdx=new Map(months.map((lab,i)=>[monthIdxOf(lab),i]));
   const n=months.length;
   const pairMap=new Map(basePairs.map(r=>[r.o*1000000+r.a,r]));
-  const recvMonthlyMap=new Map();
-  RECEIVING_MONTHLY.forEach(r=>recvMonthlyMap.set(r.o+'|'+r.a+'|'+r.m,r.value));
-  const groups={master:new Map(),cat:new Map(),shopCat:new Map(),article:new Map(),shopCatArticle:new Map()};
+  const groups={master:new Map(),cat:new Map(),shopCat:new Map(),article:new Map()};
   function ensure(map,key,label){let g=map.get(key);if(!g){g={label,value:new Array(n).fill(0),qty:new Array(n).fill(0),recv:new Array(n).fill(0)};map.set(key,g)}return g}
+  // The 4 buckets a given Outlet+Article pair falls into - shared by BOTH
+  // passes below, so a month's received value lands in exactly the same
+  // bucket its loss value would, whether or not that month also happens to
+  // have a stock-loss row.
+  function bucketsFor(o,a){
+    const O=M.outlets[o],A=M.articles[a];
+    const shopLabel=(O.code||'')+(O.name?(' - '+O.name):'');
+    const artLabel=(A.code||'')+(A.name?(' - '+A.name):'');
+    return[[groups.master,A.master,A.master],[groups.cat,A.category,A.category],
+      [groups.shopCat,O.code+'|'+A.category,{cols:[shopLabel,A.category]}],
+      [groups.article,A.code,artLabel]];
+  }
   MONTHLY.forEach(mr=>{
     const pos=posOfMIdx.get(mr.m);if(pos===undefined)return;
     const pair=pairMap.get(mr.o*1000000+mr.a);if(!pair)return;
     if(!isSixMaster(pair))return;
-    const O=M.outlets[mr.o],A=M.articles[mr.a];
-    const recv=recvMonthlyMap.get(mr.o+'|'+mr.a+'|'+mr.m)||0;
-    const shopLabel=(O.code||'')+(O.name?(' - '+O.name):'');
-    const artLabel=(A.code||'')+(A.name?(' - '+A.name):'');
-    let g;
-    g=ensure(groups.master,A.master,A.master);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
-    g=ensure(groups.cat,A.category,A.category);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
-    g=ensure(groups.shopCat,O.code+'|'+A.category,{cols:[shopLabel,A.category]});g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
-    g=ensure(groups.article,A.code,artLabel);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
-    g=ensure(groups.shopCatArticle,O.code+'|'+A.category+'|'+A.code,{cols:[shopLabel,A.category,artLabel]});g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
+    bucketsFor(mr.o,mr.a).forEach(([map,key,label])=>{const g=ensure(map,key,label);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty});
+  });
+  // Received value is summed from RECEIVING_MONTHLY on its OWN pass, keyed
+  // only by outlet+article+month - NOT nested inside the loop above. A
+  // month can have receiving with zero recorded stock loss that month (no
+  // MONTHLY row at all), and that received value still belongs in the
+  // denominator; gating it behind a matching loss row (as an earlier
+  // version of this function did) silently dropped those months, understating
+  // Received Value and inflating Loss% - sometimes past 100%, sometimes down
+  // to a blank "no data" for a group that plainly has receiving elsewhere.
+  RECEIVING_MONTHLY.forEach(rr=>{
+    const pos=posOfMIdx.get(rr.m);if(pos===undefined)return;
+    const pair=pairMap.get(rr.o*1000000+rr.a);if(!pair)return;
+    if(!isSixMaster(pair))return;
+    bucketsFor(rr.o,rr.a).forEach(([map,key,label])=>{const g=ensure(map,key,label);g.recv[pos]+=rr.value});
   });
   function finalize(map){
     return[...map.values()].map(g=>{
@@ -1002,7 +1016,7 @@ function buildReportGroups(basePairs){
   }
   return{months,
     master:finalize(groups.master),cat:finalize(groups.cat),shopCat:finalize(groups.shopCat),
-    article:finalize(groups.article),shopCatArticle:finalize(groups.shopCatArticle)};
+    article:finalize(groups.article)};
 }
 function lossPctClass(p){if(p==null)return'';if(p>=5)return'lp-hi';if(p>=2)return'lp-mid';if(p>0)return'lp-lo';return''}
 /* host-side plain table (not the shared renderTable - the column set here is
@@ -1042,7 +1056,6 @@ function renderReporting(basePairs){
   renderReportTable($('#repCat'),$('#repCatC'),['Category'],g.cat,g.months);
   renderReportTable($('#repShopCat'),$('#repShopCatC'),['Shop','Category'],g.shopCat,g.months);
   renderReportTable($('#repArticle'),$('#repArticleC'),['Article'],g.article,g.months);
-  renderReportTable($('#repShopCatArticle'),$('#repShopCatArticleC'),['Shop','Category','Article'],g.shopCatArticle,g.months);
   REPORT_GROUPS=g; // kept for the Excel export, so it doesn't recompute
 }
 let REPORT_GROUPS=null;
@@ -1109,7 +1122,6 @@ async function downloadReportExcel(){
     addReportSheet(wb,'By Category',['Category'],g.cat,g.months,REPORT_METRIC);
     addReportSheet(wb,'By Shop+Category',['Shop','Category'],g.shopCat,g.months,REPORT_METRIC);
     addReportSheet(wb,'By Article',['Article'],g.article,g.months,REPORT_METRIC);
-    addReportSheet(wb,'By Shop+Category+Article',['Shop','Category','Article'],g.shopCatArticle,g.months,REPORT_METRIC);
     const buf=await wb.xlsx.writeBuffer();
     const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -1131,7 +1143,7 @@ function render(){
     renderOutletSupplierChart(outletSupplierRows,supplierScoreInfo.map);renderOutletSupplierTable(outletSupplierRows,supplierScoreInfo.map);
     renderDetail(pairs);
     renderOutlets(pairs);renderSuppliers(pairs,supplierScoreInfo);
-    /* The Reporting tab's 5 pivot tables are NOT rebuilt here even though
+    /* The Reporting tab's pivot tables are NOT rebuilt here even though
        filters just changed - with real (non-demo) data they can run into
        many thousands of rows (By Shop+Category+Article especially), and
        recomputing + re-painting all 5 on every filter keystroke, even while
