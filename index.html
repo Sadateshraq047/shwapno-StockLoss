@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="exceljs.min.js"></script>
 <style>
 :root{
   color-scheme:light;
@@ -44,6 +45,21 @@ h1,h2,h3{font-family:var(--head)}
 .intro{margin:12px 0 12px;color:var(--ink-soft);max-width:140ch}
 .meta{font-size:12px}
 .filters{background:#f3f7fe;border-bottom:1px solid var(--line);box-shadow:var(--shadow);position:sticky;top:0;z-index:60}
+:root[data-theme=dark] .filters{background:#0d1838}
+.tabs{display:flex;gap:6px;padding:10px 0 0}
+.tabBtn{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px 999px 0 0;padding:8px 20px;cursor:pointer;font:inherit;font-weight:600;font-size:13px;border-bottom:none;position:relative;top:1px}
+.tabBtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.repBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.metricToggle{display:inline-flex;border:1px solid var(--brand);border-radius:999px;overflow:hidden}
+.metricToggle button{border:none;background:var(--surface);color:var(--ink);padding:7px 18px;cursor:pointer;font:inherit;font-weight:700;font-size:12.5px}
+.metricToggle button.on{background:var(--brand);color:#fff}
+.repDownload{margin-left:auto;border:none;background:linear-gradient(90deg,var(--brand) 0%,var(--over) 100%);color:#fff;border-radius:999px;padding:9px 20px;cursor:pointer;font:inherit;font-weight:700;font-size:13px;box-shadow:var(--shadow)}
+.repDownload:hover{filter:brightness(1.08)}
+.repDownload:disabled{opacity:.5;cursor:wait}
+.repTable td.lp-hi{background:var(--over-soft);color:var(--over-ink);font-weight:700}
+.repTable td.lp-mid{background:rgba(226,20,54,.12);font-weight:600}
+.repTable td.lp-lo{background:rgba(13,109,255,.1)}
+.repTable td.rtotal{font-weight:700;background:var(--surface-2)}
 .fgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px 10px;padding:10px 0}
 @media(max-width:1100px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .f.full{grid-column:1/-1}
@@ -124,11 +140,18 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
   <div class="brand"><div class="logo"><img src="data:image/png;base64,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" alt="Logo" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></div><div><h1>Stock Loss Profiling</h1><p>Where stock loss (PHY&minus;SAP+Initial QTY &lt; 0) is concentrated: which outlets, which suppliers (DSD) or Central Distribution (Centralized), which categories, and how it trends month to month. <span id="focusWindow" style="font-weight:600"></span></p></div></div>
   <div class="status"><span class="pill" id="winPill"></span><span class="meta" id="metaTxt"></span><button class="ibtn" id="themeBtn" title="Light / dark">Light / Dark</button></div>
 </div></header>
-<section class="filters"><div class="wrap"><div class="fgrid" id="filters"></div><div class="fActive" id="fActive"></div></div></section>
+<section class="filters"><div class="wrap">
+  <div class="tabs" id="tabs">
+    <button class="tabBtn active" type="button" data-tab="profiling">Stock Loss Profiling</button>
+    <button class="tabBtn" type="button" data-tab="reporting">Stock Loss for Reporting</button>
+  </div>
+  <div class="fgrid" id="filters"></div><div class="fActive" id="fActive"></div></div></section>
 <main class="wrap">
-  <p class="intro" id="intro">Every row below is an Outlet + Article pair with stock movement at some point in the loaded data. Stock Loss Value/Qty is a NET figure: loss (negative PHY-SAP+Initial QTY) and excess/overage (positive) both count, netted against each other - a pair that had more excess than loss over the period shows up as a negative number. Distribution Type tells you whether that article reaches the outlet by Direct Store Distribution (a named supplier) or from the Central Distribution Centre. <span id="scopeNote" style="font-weight:600"></span></p>
   <div id="loading">Loading data...</div>
   <div id="app" style="display:none">
+
+  <div id="viewProfiling">
+    <p class="intro" id="intro">Every row below is an Outlet + Article pair with stock movement at some point in the loaded data. Stock Loss Value/Qty is a NET figure: loss (negative PHY-SAP+Initial QTY) and excess/overage (positive) both count, netted against each other - a pair that had more excess than loss over the period shows up as a negative number. Distribution Type tells you whether that article reaches the outlet by Direct Store Distribution (a named supplier) or from the Central Distribution Centre. <span id="scopeNote" style="font-weight:600"></span></p>
     <div class="cards" id="cards"></div>
     <div class="sel" id="sel"></div>
 
@@ -151,6 +174,21 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
 
     <footer id="foot"></footer>
   </div>
+
+  <div id="viewReporting" style="display:none">
+    <p class="intro">Each row below is a NET figure (loss minus any excess/overage) totalled over the last <span id="repMonthCount"></span> loaded months (<span id="repMonthRange" style="font-weight:600"></span>), the same rolling window every table/download reflects — it automatically shifts forward as later months get built. <b>Loss%</b> is always Loss Value ÷ Received Value for that row over the whole window, whichever metric (Value or Qty) the toggle below is showing. Scoped to the 6 Master Categories only, same as the Profiling tables. The filters above apply here too.</p>
+    <div class="repBar">
+      <div class="metricToggle" id="repMetric"><button type="button" data-m="value" class="on">Value</button><button type="button" data-m="qty">Qty</button></div>
+      <button class="repDownload" id="repDownloadBtn" type="button">⬇ Download Excel Report</button>
+    </div>
+    <div class="panel"><div class="ph"><h2>By Master Category</h2><span class="c" id="repMasterC"></span></div><div id="repMaster"></div></div>
+    <div class="panel"><div class="ph"><h2>By Category</h2><span class="c" id="repCatC"></span></div><div id="repCat"></div></div>
+    <div class="panel"><div class="ph"><h2>By Shop + Category</h2><span class="c" id="repShopCatC"></span></div><div id="repShopCat"></div></div>
+    <div class="panel"><div class="ph"><h2>By Article</h2><span class="c" id="repArticleC"></span></div><div id="repArticle"></div></div>
+    <div class="panel"><div class="ph"><h2>By Shop + Category + Article</h2><span class="c" id="repShopCatArticleC"></span></div><div id="repShopCatArticle"></div></div>
+  </div>
+
+  </div>
 </main>
 <div class="tip" id="tip"></div>
 <script>
@@ -169,7 +207,7 @@ const fmtShort=x=>{if(x==null||!isFinite(x))return '–';const a=Math.abs(x),sg=
 const pc=(x,dp=1)=>(x==null||!isFinite(x))?'–':fmt(x,dp)+'%';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let M=null,OVERALL=[],MONTHLY=[],OS_STATS=new Map(),RECEIVING_PAIRS=[];
+let M=null,OVERALL=[],MONTHLY=[],OS_STATS=new Map(),RECEIVING_PAIRS=[],RECEIVING_MONTHLY=[];
 const expandedOutlets=new Set();
 const DEF={from:'',to:'',master:'',cat:'',dist:'',outlet:'',article:'',supplier:'',region:'',zone:''};
 let F=Object.assign({},DEF);
@@ -186,7 +224,7 @@ async function gz(name){
 }
 async function load(){
   const r=await fetch('data/meta.json?v='+Date.now());M=await r.json();
-  const [overall,monthly,osRaw,recvPairsRaw]=await Promise.all([gz('stockloss_overall'),gz('stockloss_monthly'),gz('stockloss_outlet_supplier'),gz('stockloss_receiving_pairs')]);
+  const [overall,monthly,osRaw,recvPairsRaw,recvMonthlyRaw]=await Promise.all([gz('stockloss_overall'),gz('stockloss_monthly'),gz('stockloss_outlet_supplier'),gz('stockloss_receiving_pairs'),gz('stockloss_receiving_monthly')]);
   OVERALL=(overall||[]).map(r=>({o:r[0],a:r[1],qty:r[2],value:r[3],monthsWithLoss:r[4],incidents:r[5],dist:r[6],sup:r[7]||[],recvCount:r[8]||0,recvValue:r[9]||0}));
   MONTHLY=(monthly||[]).map(r=>({o:r[0],a:r[1],m:r[2],qty:r[3],value:r[4],incidents:r[5]}));
   OS_STATS=new Map((osRaw||[]).map(r=>[r[0]*1000000+r[1],{count:r[2],value:r[3]}]));
@@ -200,6 +238,12 @@ async function load(){
      this file yet - recvValueForFilters() below then returns null and the
      UI says a rebuild is needed instead of showing a half-true number. */
   RECEIVING_PAIRS=(recvPairsRaw||[]).map(r=>({o:r[0],a:r[1],recvCount:r[2],recvValue:r[3],dist:r[4],sup:r[5]||[]}));
+  /* RECEIVING_MONTHLY - Received Value per Outlet+Article+Month (unlike
+     RECEIVING_PAIRS above, which is all-time only). Powers the Stock Loss
+     for Reporting tab's Loss% column, which needs the received figure for
+     the SAME months the loss figures cover, not an all-time total. Falls
+     back to empty for an older data build that predates this file. */
+  RECEIVING_MONTHLY=(recvMonthlyRaw||[]).map(r=>({o:r[0],a:r[1],m:r[2],value:r[3]}));
 }
 /* ============================== filtering ============================== */
 const tokens=s=>s.split(/[,;\n]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
@@ -529,7 +573,11 @@ function renderMasterChart(pairs){
   svgVBarsLine($('#masterChart'),items,css('--over'),css('--bar'));
 }
 /* ============================== tables (same renderTable/toCSV/download/panel pattern) ============================== */
-function panel(id,title,extra){return'<div class="panel"><div class="ph"><h2>'+title+'</h2><span class="c"></span><span style="flex:1"></span>'+(extra||'')+'<button class="btn" data-csv="'+id+'">Download CSV</button></div><div id="'+id+'"></div></div>'}
+/* Stock Loss Profiling is a working/exploration view, not a deliverable -
+   it intentionally carries no download option anywhere (the Stock Loss for
+   Reporting tab's one "Download Excel Report" button is the only export in
+   this dashboard). */
+function panel(id,title,extra){return'<div class="panel"><div class="ph"><h2>'+title+'</h2><span class="c"></span><span style="flex:1"></span>'+(extra||'')+'</div><div id="'+id+'"></div></div>'}
 /* fixed per-column widths so no single column (a badge, a long header, a
    list of names) can stretch the whole table - explicit c.w wins, else a
    sensible default by column kind. table-layout:fixed scales these
@@ -596,7 +644,6 @@ function buildPages(){
   $('#catLegend').innerHTML=scoreLegend('every other category, globally');
   $('#masterLegend').innerHTML=scoreLegend('every other master category, globally');
   $('#osLegend').innerHTML=scoreLegend('every other supplier, globally');
-  document.querySelectorAll('[data-csv]').forEach(b=>b.onclick=()=>download('stockloss_'+b.dataset.csv,$('#'+b.dataset.csv)));
 }
 /* ---------- Outlet x Supplier: outlet-level rollup with per-supplier breakdown ---------- */
 function outletSupplierAgg(pairs){
@@ -902,6 +949,161 @@ function syncInputs(){
   $('#fFrom').value=F.from;$('#fTo').value=F.to;$('#fMaster').value=F.master;$('#fCat').innerHTML=catOptionsHTML();$('#fCat').value=F.cat;$('#fDist').value=F.dist;$('#fRegion').value=F.region;$('#fZone').value=F.zone;
   $('#fOutlet').value=F.outlet;$('#fArt').value=F.article;$('#fSup').value=F.supplier;
 }
+/* ============================== Stock Loss for Reporting ============================== */
+let REPORT_METRIC='value';
+/* The rolling window this whole tab (tables + download) covers: the LAST up
+   to 6 months of whatever M.months holds. M.months only ever grows (focus_
+   start_month in build_stockloss_data.py never drops old months), so taking
+   the last 6 of it automatically slides the window forward as later months'
+   data gets built - Jul-Nov today, Jul-Dec once Dec exists, Aug-Jan once
+   Jan does, etc - with no code change needed here or on the backend. */
+function reportMonths(){return M.months.slice(-6)}
+function lossPctOf(value,recv){return(recv!=null&&recv>0)?(value/recv*100):null}
+/* One pass over MONTHLY (+ RECEIVING_MONTHLY for the Loss% denominator),
+   building all 5 groupings at once. basePairs = OVERALL.filter(pairMatch) -
+   the SAME filtered set every Profiling table/chart already uses, so the
+   two tabs always agree on what's currently in scope. Only pairs within the
+   6 whitelisted Master Categories are included, matching the convention the
+   Profiling per-article-breakdown tables already use (isSixMaster). */
+function buildReportGroups(basePairs){
+  const months=reportMonths();
+  const posOfMIdx=new Map(months.map((lab,i)=>[monthIdxOf(lab),i]));
+  const n=months.length;
+  const pairMap=new Map(basePairs.map(r=>[r.o*1000000+r.a,r]));
+  const recvMonthlyMap=new Map();
+  RECEIVING_MONTHLY.forEach(r=>recvMonthlyMap.set(r.o+'|'+r.a+'|'+r.m,r.value));
+  const groups={master:new Map(),cat:new Map(),shopCat:new Map(),article:new Map(),shopCatArticle:new Map()};
+  function ensure(map,key,label){let g=map.get(key);if(!g){g={label,value:new Array(n).fill(0),qty:new Array(n).fill(0),recv:new Array(n).fill(0)};map.set(key,g)}return g}
+  MONTHLY.forEach(mr=>{
+    const pos=posOfMIdx.get(mr.m);if(pos===undefined)return;
+    const pair=pairMap.get(mr.o*1000000+mr.a);if(!pair)return;
+    if(!isSixMaster(pair))return;
+    const O=M.outlets[mr.o],A=M.articles[mr.a];
+    const recv=recvMonthlyMap.get(mr.o+'|'+mr.a+'|'+mr.m)||0;
+    const shopLabel=(O.code||'')+(O.name?(' - '+O.name):'');
+    const artLabel=(A.code||'')+(A.name?(' - '+A.name):'');
+    let g;
+    g=ensure(groups.master,A.master,A.master);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
+    g=ensure(groups.cat,A.category,A.category);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
+    g=ensure(groups.shopCat,O.code+'|'+A.category,{cols:[shopLabel,A.category]});g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
+    g=ensure(groups.article,A.code,artLabel);g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
+    g=ensure(groups.shopCatArticle,O.code+'|'+A.category+'|'+A.code,{cols:[shopLabel,A.category,artLabel]});g.value[pos]+=mr.value;g.qty[pos]+=mr.qty;g.recv[pos]+=recv;
+  });
+  function finalize(map){
+    return[...map.values()].map(g=>{
+      const totalValue=g.value.reduce((s,x)=>s+x,0),totalQty=g.qty.reduce((s,x)=>s+x,0),totalRecv=g.recv.reduce((s,x)=>s+x,0);
+      // g.label is either a plain string (single-column groupings) or
+      // {cols:[...]} (multi-column groupings like Shop+Category) - surface
+      // a flat `cols` array either way so renderReportTable/addReportSheet
+      // never need to know which shape `label` was built with.
+      const cols=(g.label&&typeof g.label==='object')?g.label.cols:[g.label];
+      return Object.assign({},g,{cols,totalValue,totalQty,lossPct:lossPctOf(totalValue,totalRecv)});
+    }).sort((a,b)=>b.totalValue-a.totalValue);
+  }
+  return{months,
+    master:finalize(groups.master),cat:finalize(groups.cat),shopCat:finalize(groups.shopCat),
+    article:finalize(groups.article),shopCatArticle:finalize(groups.shopCatArticle)};
+}
+function lossPctClass(p){if(p==null)return'';if(p>=5)return'lp-hi';if(p>=2)return'lp-mid';if(p>0)return'lp-lo';return''}
+/* host-side plain table (not the shared renderTable - the column set here is
+   built fresh from the current rolling month window every render, and this
+   tab has no per-table CSV/sort chrome - the one Download Excel Report
+   button is this tab's only export). */
+function renderReportTable(host,countEl,labelHeaders,rows,months){
+  const metric=REPORT_METRIC;
+  if(!rows.length){host.innerHTML='<div class="empty">No rows for the current filters.</div>';if(countEl)countEl.textContent='0 rows';return}
+  let h='<div class="tw repTable"><table><thead><tr>'+labelHeaders.map(lh=>'<th>'+esc(lh)+'</th>').join('')+
+    months.map(m=>'<th class="n">'+esc(m)+'</th>').join('')+'<th class="n">Total</th><th class="n">Loss%</th></tr></thead><tbody>';
+  rows.forEach(r=>{
+    const cols=r.cols||[r.label];
+    const vals=r[metric],total=metric==='value'?r.totalValue:r.totalQty;
+    h+='<tr>'+cols.map(c=>'<td title="'+esc(c)+'">'+esc(c)+'</td>').join('')+
+      vals.map(v=>'<td class="n">'+fmt(v)+'</td>').join('')+
+      '<td class="n rtotal">'+fmt(total)+'</td>'+
+      '<td class="n '+lossPctClass(r.lossPct)+'">'+pc(r.lossPct,1)+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  host.innerHTML=h;
+  if(countEl)countEl.textContent=fmt(rows.length)+' rows';
+}
+function renderReporting(basePairs){
+  const g=buildReportGroups(basePairs);
+  $('#repMonthCount').textContent=g.months.length;
+  $('#repMonthRange').textContent=g.months.length>1?(g.months[0]+' – '+g.months[g.months.length-1]):(g.months[0]||'–');
+  renderReportTable($('#repMaster'),$('#repMasterC'),['Master Category'],g.master,g.months);
+  renderReportTable($('#repCat'),$('#repCatC'),['Category'],g.cat,g.months);
+  renderReportTable($('#repShopCat'),$('#repShopCatC'),['Shop','Category'],g.shopCat,g.months);
+  renderReportTable($('#repArticle'),$('#repArticleC'),['Article'],g.article,g.months);
+  renderReportTable($('#repShopCatArticle'),$('#repShopCatArticleC'),['Shop','Category','Article'],g.shopCatArticle,g.months);
+  REPORT_GROUPS=g; // kept for the Excel export, so it doesn't recompute
+}
+let REPORT_GROUPS=null;
+/* ---------- tabs ---------- */
+function showTab(name){
+  document.querySelectorAll('.tabBtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  $('#viewProfiling').style.display=name==='profiling'?'':'none';
+  $('#viewReporting').style.display=name==='reporting'?'':'none';
+}
+/* ---------- colorful, frozen-pane Excel export (ExcelJS) ---------- */
+const BRAND_ARGB='FF1548E0',OVER_ARGB='FFE21436',HEAD_ARGB='FF0B2F9C',STRIPE_ARGB='FFE4EAFC',TOTAL_ARGB='FFDCE6FF';
+function addReportSheet(wb,title,labelHeaders,rows,months,metric){
+  const ws=wb.addWorksheet(title.slice(0,31));
+  const nLabel=labelHeaders.length;
+  const headerRow1=['Stock Loss for Reporting — '+title+' — Metric: '+metric.toUpperCase()+' — '+months[0]+' – '+months[months.length-1]];
+  ws.mergeCells(1,1,1,nLabel+months.length+2);
+  ws.getCell(1,1).value=headerRow1[0];
+  ws.getCell(1,1).font={bold:true,color:{argb:'FFFFFFFF'},size:13};
+  ws.getCell(1,1).fill={type:'pattern',pattern:'solid',fgColor:{argb:BRAND_ARGB}};
+  ws.getCell(1,1).alignment={vertical:'middle'};
+  ws.getRow(1).height=22;
+  const headers=[...labelHeaders,...months,'Total','Loss%'];
+  const hRow=ws.getRow(2);
+  headers.forEach((h,i)=>{const c=hRow.getCell(i+1);c.value=h;c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:HEAD_ARGB}};c.alignment={horizontal:i<nLabel?'left':'right'};});
+  hRow.commit();
+  rows.forEach((r,ri)=>{
+    const row=ws.getRow(ri+3);
+    const cols=r.cols||[r.label];
+    cols.forEach((c,i)=>row.getCell(i+1).value=c);
+    const vals=metric==='value'?r.value:r.qty,total=metric==='value'?r.totalValue:r.totalQty;
+    vals.forEach((v,i)=>{const c=row.getCell(nLabel+i+1);c.value=Math.round(v*100)/100;c.numFmt='#,##0';});
+    const totalCell=row.getCell(nLabel+months.length+1);totalCell.value=Math.round(total*100)/100;totalCell.numFmt='#,##0';totalCell.font={bold:true};
+    totalCell.fill={type:'pattern',pattern:'solid',fgColor:{argb:TOTAL_ARGB}};
+    const lpCell=row.getCell(nLabel+months.length+2);
+    lpCell.value=r.lossPct==null?null:Math.round(r.lossPct*100)/100;lpCell.numFmt='0.0"%"';
+    if(r.lossPct!=null){
+      const argb=r.lossPct>=5?'FFE21436':r.lossPct>=2?'FFF26A82':r.lossPct>0?'FF0D6DFF':null;
+      if(argb)lpCell.fill={type:'pattern',pattern:'solid',fgColor:{argb}};
+      lpCell.font={bold:r.lossPct>=2,color:{argb:r.lossPct>=5?'FFFFFFFF':'FF131C3A'}};
+    }
+    if(ri%2===1)for(let i=1;i<=nLabel;i++){const c=row.getCell(i);if(!c.fill)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:STRIPE_ARGB}};}
+    row.commit();
+  });
+  ws.views=[{state:'frozen',xSplit:nLabel,ySplit:2}];
+  labelHeaders.forEach((h,i)=>ws.getColumn(i+1).width=Math.max(16,h.length+4));
+  months.forEach((m,i)=>ws.getColumn(nLabel+i+1).width=13);
+  ws.getColumn(nLabel+months.length+1).width=14;
+  ws.getColumn(nLabel+months.length+2).width=10;
+  ws.autoFilter={from:{row:2,column:1},to:{row:2,column:nLabel+months.length+2}};
+}
+async function downloadReportExcel(){
+  const btn=$('#repDownloadBtn');btn.disabled=true;const was=btn.textContent;btn.textContent='Building…';
+  try{
+    const g=REPORT_GROUPS||buildReportGroups(OVERALL.filter(pairMatch));
+    const wb=new ExcelJS.Workbook();
+    wb.creator='Stock Loss for Reporting';wb.created=new Date();
+    addReportSheet(wb,'By Master Category',['Master Category'],g.master,g.months,REPORT_METRIC);
+    addReportSheet(wb,'By Category',['Category'],g.cat,g.months,REPORT_METRIC);
+    addReportSheet(wb,'By Shop+Category',['Shop','Category'],g.shopCat,g.months,REPORT_METRIC);
+    addReportSheet(wb,'By Article',['Article'],g.article,g.months,REPORT_METRIC);
+    addReportSheet(wb,'By Shop+Category+Article',['Shop','Category','Article'],g.shopCatArticle,g.months,REPORT_METRIC);
+    const buf=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='Stock_Loss_Reporting_'+g.months[0]+'-'+g.months[g.months.length-1]+'.xlsx';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  }catch(e){console.error(e);alert('Could not build the Excel file: '+e.message)}
+  finally{btn.disabled=false;btn.textContent=was;}
+}
 /* ============================== render + init ============================== */
 function render(){
   try{
@@ -914,13 +1116,21 @@ function render(){
     renderOutletSupplierChart(outletSupplierRows,supplierScoreInfo.map);renderOutletSupplierTable(outletSupplierRows,supplierScoreInfo.map);
     renderDetail(pairs);
     renderOutlets(pairs);renderSuppliers(pairs,supplierScoreInfo);
+    renderReporting(basePairs);
   }catch(e){console.error(e);$('#foot').textContent='Render error: '+e.message}
 }
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('sl-theme',t)}catch(e){}}
 (async function(){
   let t=null;try{t=localStorage.getItem('sl-theme')}catch(e){}
-  if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';setTheme(t);
+  if(!t)t='dark';setTheme(t);
   $('#themeBtn').onclick=()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');render()};
+  document.querySelectorAll('.tabBtn').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  document.querySelectorAll('#repMetric button').forEach(b=>b.onclick=()=>{
+    REPORT_METRIC=b.dataset.m;
+    document.querySelectorAll('#repMetric button').forEach(x=>x.classList.toggle('on',x===b));
+    render();
+  });
+  $('#repDownloadBtn').onclick=downloadReportExcel;
   try{await load()}catch(e){$('#loading').innerHTML='Could not load data/meta.json ('+esc(e.message)+'). Open the dashboard with open_dashboard.bat (a plain double-click on index.html cannot read the data files).';return}
   buildFilters();buildPages();syncInputs();
   $('#metaTxt').textContent='Data built '+(M.generated_at||'').replace('T',' ').slice(0,19);
