@@ -177,13 +177,7 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
 
   <div id="viewProfiling">
     <p class="intro" id="intro">Every row below is an Outlet + Article pair with stock movement at some point in the loaded data. Stock Loss Value/Qty is a NET figure: loss (negative PHY-SAP+Initial QTY) and excess/overage (positive) both count, netted against each other - a pair that had more excess than loss over the period shows up as a negative number. Distribution Type tells you whether that article reaches the outlet by Direct Store Distribution (a named supplier) or from the Central Distribution Centre. <span id="scopeNote" style="font-weight:600"></span></p>
-    <div class="row2" id="insightsRow" style="grid-template-columns:1.4fr 1fr">
-      <div class="panel" id="insightsPanel" style="display:none;margin-bottom:0"><div class="ph"><h2>Insights</h2><span class="c" id="insightsC"></span><button type="button" class="insightsBtn" id="insightsMoreBtn">View all insights</button></div><div id="insightsBody" style="padding:4px 2px"></div></div>
-      <div class="panel" id="divMapPanel" style="display:none;margin-bottom:0"><div class="ph"><h2 style="font-size:14px">Loss by Division</h2><span style="flex:1"></span><span id="divMapLegend" style="font-size:10.5px;color:var(--ink-mute)"></span></div>
-        <div style="padding:4px 12px 0;font-size:11px;color:var(--ink-mute)">Click a division to filter the page.</div>
-        <div id="divMapHost" style="position:relative;padding:0 12px 10px"></div>
-      </div>
-    </div>
+    <div class="panel" id="insightsPanel" style="display:none"><div class="ph"><h2>Insights</h2><span class="c" id="insightsC"></span></div><div id="insightsBody" style="padding:4px 2px"></div></div>
     <div class="cards" id="cards"></div>
     <div class="sel" id="sel"></div>
 
@@ -197,7 +191,17 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
       <div class="panel"><div class="ph"><h2 id="catT">Loss Value by Category (top 15, 6 master categories only)</h2><span style="flex:1"></span><span style="font-size:11.5px;color:var(--ink-mute);margin-right:10px">bars = Loss Value (left) &middot; <span style="color:var(--bar);font-weight:700">—</span> line = Loss as % of Received (right, total category receiving, all outlets)</span><span id="catLegend"></span></div><div class="chart" id="catChart"></div></div>
     </div>
 
-    <div class="panel"><div class="ph"><h2>Top Outlet &times; Supplier — Stock Loss Value &amp; % of Received</h2><span class="c" id="osChartC"></span><span style="flex:1"></span><span id="osLegend"></span></div><div class="chart" id="osChart"></div></div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel"><div class="ph"><h2>Loss Value by MRP Band (Round MRP, 6 master categories only)</h2><span style="flex:1"></span><span style="font-size:11.5px;color:var(--ink-mute);margin-right:10px">bars = Loss Value (left) &middot; <span style="color:var(--bar);font-weight:700">—</span> line = Loss as % of Received (right, total band receiving, all outlets) &middot; bands shown cheapest &rarr; priciest</span><span id="mrpLegend"></span></div><div class="chart" id="mrpChart"></div></div>
+    </div>
+
+    <div class="row2" id="mapOsRow" style="grid-template-columns:1fr 1.8fr;align-items:start">
+      <div class="panel" id="divMapPanel" style="display:none"><div class="ph"><h2 style="font-size:14px">Loss by Division</h2><span style="flex:1"></span><span id="divMapLegend" style="font-size:10.5px;color:var(--ink-mute)"></span></div>
+        <div style="padding:4px 12px 0;font-size:11px;color:var(--ink-mute)">Click a division to filter the page.</div>
+        <div id="divMapHost" style="position:relative;padding:0 12px 10px"></div>
+      </div>
+      <div class="panel"><div class="ph"><h2>Top Outlet &times; Supplier — Stock Loss Value &amp; % of Received</h2><span class="c" id="osChartC"></span><span style="flex:1"></span><span id="osLegend"></span></div><div class="chart" id="osChart"></div></div>
+    </div>
     <div id="pOutletSupplier"></div>
     <div id="pDetail"></div>
 
@@ -251,7 +255,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let M=null,OVERALL=[],MONTHLY=[],OS_STATS=new Map(),RECEIVING_PAIRS=[],INSIGHTS_DATA=null;
 const expandedOutlets=new Set();
-const DEF={from:'',to:'',master:'',cat:'',dist:'',outlet:'',article:'',supplier:'',region:'',zone:''};
+const DEF={from:'',to:'',master:'',cat:'',dist:'',outlet:'',article:'',supplier:'',region:'',zone:'',mrp:''};
 let F=Object.assign({},DEF);
 /* sentinel Master Category filter value standing in for "blank/not one of
    the 6" (an article outside cfg["master_categories"], backend-canonicalized
@@ -344,7 +348,7 @@ function renderDivisionMap(){
     return'<path data-name="'+dv.name+'" d="'+dv.d+'" fill="'+color+'"></path>'+
       '<text x="'+lbl[0]+'" y="'+lbl[1]+'" text-anchor="middle">'+esc(dv.name)+'</text>';
   }).join('');
-  host.innerHTML='<svg class="bdMap" viewBox="0 0 300 440" style="width:100%;max-width:140px;display:block;margin:0 auto">'+paths+'</svg>'+
+  host.innerHTML='<svg class="bdMap" viewBox="0 0 300 440" style="width:100%;max-width:195px;display:block;margin:0 auto">'+paths+'</svg>'+
     '<div class="bdTooltip" id="bdTip" style="display:none"></div>';
   const svg=host.querySelector('svg'),tip=$('#bdTip');
   svg.querySelectorAll('path').forEach(p=>{
@@ -398,6 +402,7 @@ function pairMatch(r){
   if(F.cat&&(A.category||'')!==F.cat)return false;
   if(F.region&&(O.region||'')!==F.region)return false;
   if(F.zone&&(O.zone||'')!==F.zone)return false;
+  if(F.mrp&&(A.mrpBand||'')!==F.mrp)return false;
   if(F.outlet){const tk=tokens(F.outlet),c=(O.code||'').toLowerCase(),nm=(O.name||'').toLowerCase();if(!tk.some(t=>c===t||(t.length>1&&nm.includes(t))))return false}
   if(F.article){const tk=tokens(F.article),c=(A.code||'').toLowerCase(),nm=(A.name||'').toLowerCase();if(!tk.some(t=>c===t||(t.length>1&&nm.includes(t))))return false}
   if(F.supplier){const tk=tokens(F.supplier);const names=(r.sup||[]).map(i=>(M.suppliers[i]||'').toLowerCase());if(!tk.some(t=>names.some(n=>n.includes(t))))return false}
@@ -711,6 +716,34 @@ function renderCatChart(pairs){
     .sort((a,b)=>b.v-a.v).slice(0,15);
   svgVBarsLine($('#catChart'),items,css('--over'),css('--bar'),it=>{F.cat=it.k;syncInputs();render()});
 }
+/* Loss by MRP (Round MRP, price band) - same 6-master-category/pairIsReal
+   scoping as the Category chart above, for the same reason (keeps the total
+   comparable to the rest of this tab). An article with no Round MRP on file
+   (mrpBand null - either missing from MRP.xlsx or no Article Code match) is
+   left out, same convention as a blank Category.
+
+   Deliberately NOT sorted by Loss Value like Category/Master Category: the
+   bands have a real, meaningful order of their own (cheapest to priciest),
+   and showing them in that order is what lets a reader actually see whether
+   loss concentrates at the cheap end, the expensive end, or somewhere in the
+   middle - sorting by value would scramble that story. M.mrp_bands (written
+   by build_stockloss_data.py's MRP_BAND_LABELS) IS that canonical order;
+   bands with zero qualifying pairs in the current filter are left out
+   rather than shown as an empty bar. */
+function renderMrpChart(pairs){
+  const bandOrder=(M.mrp_bands&&M.mrp_bands.length)?M.mrp_bands:[];
+  const m=new Map();
+  pairs.filter(pairIsReal).filter(isSixMaster).filter(r=>M.articles[r.a].mrpBand).forEach(r=>{const b=M.articles[r.a].mrpBand;
+    let x=m.get(b);if(!x){x={value:0,monthsMax:0};m.set(b,x)}
+    x.value+=r.value;x.monthsMax=Math.max(x.monthsMax,r.monthsWithLoss);});
+  const{map:recvMap}=recvByKey(r=>M.articles[r.a].mrpBand,{mrp:''});
+  const agg=[...m.entries()].map(([k,x])=>Object.assign({k,recvValue:(recvMap.get(k)||{}).value||0},x));
+  const scores=entityScores(agg,r=>r.value,r=>r.recvValue,r=>r.monthsMax);
+  const order=bandOrder.length?bandOrder:[...m.keys()];
+  const items=order.filter(k=>m.has(k)).map(k=>{const x=m.get(k),recvValue=(recvMap.get(k)||{}).value||0;
+    return{k,v:x.value,v2:recvValue>0?(x.value/recvValue*100):0,color:scoreColor(scores.get(agg.find(a=>a.k===k))||0)||css('--over')}});
+  svgVBarsLine($('#mrpChart'),items,css('--over'),css('--bar'),it=>{F.mrp=it.k;syncInputs();render()});
+}
 /* Master Category breakdown - restricted to the 6-category whitelist only.
    The "(Other / not in the 6)" bucket is excluded here: it is usually a tiny
    sliver of Loss Value with a huge, erratic Loss-%-of-Received (near-zero
@@ -799,6 +832,7 @@ function buildPages(){
   $('#pDetail').innerHTML=panel('tDetail','Full Detail — every Outlet + Article pair with loss',scoreLegend('other Outlet+Article rows of the same Article Code'));
   $('#catLegend').innerHTML=scoreLegend('every other category, globally');
   $('#masterLegend').innerHTML=scoreLegend('every other master category, globally');
+  $('#mrpLegend').innerHTML=scoreLegend('every other MRP band, globally');
   $('#osLegend').innerHTML=scoreLegend('every other supplier, globally');
 }
 /* ---------- Outlet x Supplier: outlet-level rollup with per-supplier breakdown ---------- */
@@ -869,7 +903,7 @@ function renderOutletSupplierChart(outletRows,supplierScoreMap){
   // the table below (setSel -> F.outlet/F.supplier -> render()), so it's an
   // overall filter affecting every card, chart and table on the page, not
   // just this one chart or the table directly underneath it.
-  svgHBarsPct($('#osChart'),items.slice(0,15),css('--over'),it=>setSel(it.outletCode,it.supplierName));
+  svgHBarsPct($('#osChart'),items.slice(0,9),css('--over'),it=>setSel(it.outletCode,it.supplierName));
   $('#osChartC').textContent=fmt(items.length)+' Outlet+Supplier combinations';
 }
 function renderOutletSupplierTable(outletRows,supplierScoreMap){
@@ -1058,6 +1092,8 @@ function buildFilters(){
   h.push('<div class="f"><label>Distribution Type</label><select id="fDist"><option value="">All types</option><option value="DSD">DSD</option><option value="Centralized">Centralized</option><option value="Supplier not found">Supplier not found</option></select></div>');
   h.push('<div class="f"><label>Region</label><select id="fRegion"><option value="">All regions</option>'+regions.map(r=>'<option value="'+esc(r)+'">'+esc(r)+'</option>').join('')+'</select></div>');
   h.push('<div class="f"><label>Zone</label><select id="fZone"><option value="">All zones</option>'+zones.map(z=>'<option value="'+esc(z)+'">'+esc(z)+'</option>').join('')+'</select></div>');
+  const mrpBands=(M.mrp_bands&&M.mrp_bands.length)?M.mrp_bands:uniqSorted(M.articles.map(a=>a.mrpBand));
+  h.push('<div class="f"><label>MRP Band (Tk)</label><select id="fMrp"><option value="">All MRP bands</option>'+mrpBands.map(b=>'<option value="'+esc(b)+'">'+esc(b)+'</option>').join('')+'</select></div>');
   h.push('<div class="f"><label>Outlet (code or name)</label><input id="fOutlet" placeholder="e.g. C012, Dhanmondi"></div>');
   h.push('<div class="f"><label>Article (code or name)</label><input id="fArt" placeholder="e.g. 2100001"></div>');
   h.push('<div class="f full" style="display:flex;align-items:flex-end;gap:10px"><div style="max-width:320px;flex:0 0 auto"><label>Supplier (DSD only)</label><input id="fSup" placeholder="e.g. Acme Foods"></div><button id="aiInsightTopBtn" type="button" style="margin-left:auto;padding:7px 14px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--brand),#9b5cff);color:#fff;cursor:pointer;font-size:12.5px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)">✨ AI+ Insight</button><button id="fClear" type="button" style="padding:7px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font-size:12.5px;white-space:nowrap">Clear Filters</button></div>');
@@ -1069,6 +1105,7 @@ function buildFilters(){
   $('#fDist').onchange=e=>{F.dist=e.target.value;render()};
   $('#fRegion').onchange=e=>{F.region=e.target.value;render()};
   $('#fZone').onchange=e=>{F.zone=e.target.value;render()};
+  $('#fMrp').onchange=e=>{F.mrp=e.target.value;render()};
   $('#fOutlet').oninput=debounce(e=>{F.outlet=e.target.value;render()});
   $('#fArt').oninput=debounce(e=>{F.article=e.target.value;render()});
   $('#fSup').oninput=debounce(e=>{F.supplier=e.target.value;render()});
@@ -1095,6 +1132,7 @@ function renderFilterSummary(){
   if(F.dist)chips.push('<b>Dist. Type:</b> '+esc(F.dist));
   if(F.region)chips.push('<b>Region:</b> '+esc(F.region));
   if(F.zone)chips.push('<b>Zone:</b> '+esc(F.zone));
+  if(F.mrp)chips.push('<b>MRP Band:</b> '+esc(F.mrp)+' Tk');
   if(tokens(F.outlet).length)chips.push('<b>Outlet:</b> '+esc(F.outlet));
   if(tokens(F.article).length)chips.push('<b>Article:</b> '+esc(F.article));
   if(tokens(F.supplier).length)chips.push('<b>Supplier:</b> '+esc(F.supplier));
@@ -1106,7 +1144,7 @@ function renderFilterSummary(){
 }
 function debounce(fn,ms){let t;return e=>{clearTimeout(t);const v=e.target.value;t=setTimeout(()=>fn({target:{value:v}}),220)}}
 function syncInputs(){
-  $('#fFrom').value=F.from;$('#fTo').value=F.to;$('#fMaster').value=F.master;$('#fCat').innerHTML=catOptionsHTML();$('#fCat').value=F.cat;$('#fDist').value=F.dist;$('#fRegion').value=F.region;$('#fZone').value=F.zone;
+  $('#fFrom').value=F.from;$('#fTo').value=F.to;$('#fMaster').value=F.master;$('#fCat').innerHTML=catOptionsHTML();$('#fCat').value=F.cat;$('#fDist').value=F.dist;$('#fRegion').value=F.region;$('#fZone').value=F.zone;$('#fMrp').value=F.mrp;
   $('#fOutlet').value=F.outlet;$('#fArt').value=F.article;$('#fSup').value=F.supplier;
 }
 /* ============================== Stock Loss for Reporting ============================== */
@@ -1304,7 +1342,7 @@ function render(){
     const basePairs=OVERALL.filter(pairMatch);
     const[fi,ti]=rangeIdx();
     const pairs=pairsForRange(basePairs,fi,ti);
-    renderCards(pairs);renderSel();renderFilterSummary();renderTrend(basePairs);renderMasterChart(pairs);renderCatChart(pairs);
+    renderCards(pairs);renderSel();renderFilterSummary();renderTrend(basePairs);renderMasterChart(pairs);renderCatChart(pairs);renderMrpChart(pairs);
     const outletSupplierRows=outletSupplierAgg(pairs);
     const supplierScoreInfo=computeSupplierScoreMap(pairs);
     renderOutletSupplierChart(outletSupplierRows,supplierScoreInfo.map);renderOutletSupplierTable(outletSupplierRows,supplierScoreInfo.map);
@@ -1334,7 +1372,6 @@ function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.s
     render();
   });
   $('#repDownloadBtn').onclick=downloadReportExcel;
-  $('#insightsMoreBtn').onclick=()=>openInsightsModal('category');
   $('#insModalClose').onclick=closeInsightsModal;
   $('#insModalOverlay').addEventListener('click',e=>{if(e.target.id==='insModalOverlay')closeInsightsModal()});
   document.querySelectorAll('#insModalTabs .modalTab').forEach(b=>b.onclick=()=>showInsightsTab(b.dataset.tab));
