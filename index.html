@@ -177,7 +177,6 @@ footer{color:var(--ink-mute);font-size:12px;padding:10px 0 30px}
 
   <div id="viewProfiling">
     <p class="intro" id="intro">Every row below is an Outlet + Article pair with stock movement at some point in the loaded data. Stock Loss Value/Qty is a NET figure: loss (negative PHY-SAP+Initial QTY) and excess/overage (positive) both count, netted against each other - a pair that had more excess than loss over the period shows up as a negative number. Distribution Type tells you whether that article reaches the outlet by Direct Store Distribution (a named supplier) or from the Central Distribution Centre. <span id="scopeNote" style="font-weight:600"></span></p>
-    <div class="panel" id="insightsPanel" style="display:none"><div class="ph"><h2>Insights</h2><span class="c" id="insightsC"></span></div><div id="insightsBody" style="padding:4px 2px"></div></div>
     <div class="cards" id="cards"></div>
     <div class="sel" id="sel"></div>
 
@@ -292,15 +291,13 @@ async function load(){
   try{const r=await fetch('data/stockloss_insights.json?v='+Date.now());if(r.ok){INSIGHTS_DATA=await r.json()}}catch(e){INSIGHTS_DATA=null}
 }
 function renderInsightsPanel(){
-  const panel=$('#insightsPanel');if(!panel)return;
-  const list=(INSIGHTS_DATA&&INSIGHTS_DATA.insights)||[];
-  if(!list.length){panel.style.display='none'}
-  else{
-    panel.style.display='';
-    $('#insightsC').textContent=list.length+' finding'+(list.length===1?'':'s');
-    $('#insightsBody').innerHTML='<ul style="margin:0;padding-left:18px;line-height:1.65">'+
-      list.map(i=>'<li>'+esc(i.text)+'</li>').join('')+'</ul>';
-  }
+  // The bullet-list findings box was removed (2026-12-21): clicking the
+  // "AI+ Insight" button already opens the same findings in the modal, so
+  // showing them a second time, always-on, in the page itself was
+  // redundant. INSIGHTS_DATA (fetched above) still feeds the modal via
+  // openInsightsModal()/showInsightsTab(), and still feeds the division map
+  // (by_region) via the call below - only the always-visible bullet list is
+  // gone.
   renderDivisionMap();
 }
 /* ============================== Bangladesh division map ==============================
